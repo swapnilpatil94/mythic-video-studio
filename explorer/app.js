@@ -25,6 +25,7 @@ let activeStory = "court";
 let renderer, scene, camera, controls, raycaster, pointer, animationFrame;
 let markerMeshes = [];
 let rotating = true;
+let rotationBeforeModal = true;
 let resizeObserver;
 
 const $ = id => document.getElementById(id);
@@ -286,6 +287,8 @@ function setFocus(id) {
 function openStory(id) {
   const story = stories[id];
   if (!story) return;
+  const modalAlreadyOpen = $("storyModal").classList.contains("open");
+  if (!modalAlreadyOpen) rotationBeforeModal = rotating;
   activeStory = id;
   discovered.add(id);
   $("modalKicker").textContent = story.kicker;
@@ -319,7 +322,10 @@ function closeStory() {
   $("storyModal").setAttribute("aria-hidden", "true");
   document.body.style.overflow = "";
   $("readStory").focus();
+  rotating = rotationBeforeModal;
   if (controls) controls.autoRotate = rotating;
+  $("autoRotate").classList.toggle("selected", rotating);
+  $("autoRotate").setAttribute("aria-pressed", String(rotating));
 }
 function updateDiscoveries() {
   $("discoveryCount").textContent = discovered.size;
