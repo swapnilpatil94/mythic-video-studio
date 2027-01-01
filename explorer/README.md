@@ -1,39 +1,37 @@
-# KATHAAYA 360° Explorer — Prototype
+# KATHAAYA — Immersive Story Explorer
 
-This is an isolated static-site prototype inside the existing KATHAAYA Mythic Video Studio repository. It does not change the existing video-generation application.
+KATHAAYA is a static, mobile-responsive storytelling experience. The first expedition is an original stylised 3D interpretation inspired by the Ramayana's Ayodhya Kanda.
 
 ## Run locally
 
-Open `index.html` through a local HTTP server (not `file://`):
+From this folder:
 
 ```bash
-cd explorer
 python3 -m http.server 8080
 ```
 
-Then visit http://localhost:8080.
+Open http://localhost:8080.
 
-## 360° engine
+## Experience
 
-The prototype uses [Pannellum](https://github.com/mpetroff/pannellum), an open-source WebGL panorama viewer, loaded from jsDelivr. It supports equirectangular panoramas, hotspots and virtual-tour scenes. The UI and story layer are custom KATHAAYA code.
+- Original procedural 3D river city, palace, ghats, trees, dusk lighting and story markers.
+- Full-orbit camera controls, touch drag, zoom, auto-rotation and fullscreen.
+- Three story discoveries: the royal court, Kaikeyi's two boons, and Rama's departure.
+- Story modal, reading progression, discovery state and keyboard dismissal.
+- Responsive layout, reduced-motion support, WebGL failure messaging and capped device pixel ratio.
 
-## Panorama attribution
+## Technology
 
-The current viewer test uses **Mysore palace panorama (6).jpg** by **Ssriram mt**, Wikimedia Commons, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Three.js r128 and OrbitControls are loaded from jsDelivr. The world is generated from original geometry in `app.js`; there are no paid APIs or proprietary 3D assets.
 
-Source: https://commons.wikimedia.org/wiki/File:Mysore_palace_panorama_(6).jpg
+## Visual honesty and licensing
 
-This is a real photograph of Mysore Palace used only to test the 360° viewer. It is not Ayodhya and is not presented as a historical reconstruction. Replace it with a commissioned or appropriately licensed equirectangular environment before launch.
+The 3D environment is a stylised artistic interpretation, not an archaeological reconstruction or a claim about the historical appearance of Ayodhya. The hero photograph is present-day Ram Ki Paidi waterfront by Vanshiikaa, Wikimedia Commons, released under CC0 1.0: https://commons.wikimedia.org/wiki/File:Ram_Ki_Paidi_waterfront.jpg
 
-## GitHub Pages
+The story text is an original short retelling. Details can vary among Ramayana traditions; the copy avoids presenting one retelling as the only version.
 
-The workflow at `.github/workflows/kathaaya-explorer-pages.yml` publishes only this `explorer/` folder. In repository Settings → Pages, set **Build and deployment → Source** to **GitHub Actions**. After that, pushes to `feat/kathaaya-360-explorer` will publish this prototype.
+## QA and deployment
 
-## Next engineering steps
+Run `node --check app.js` and `node qa-check.mjs` from this directory. The GitHub Actions workflow runs both checks before deploying the `explorer/` folder to GitHub Pages.
 
-1. Replace the reference panorama with original, accurately labelled 360° environments.
-2. Generate multi-resolution tiles for large panoramas to avoid loading a full-resolution image on mobile.
-3. Add a location graph and multi-scene transitions.
-4. Add optional device-orientation controls with a clear permission prompt.
-5. Add multilingual story data and audio narration.
-6. Add analytics only after privacy/consent review.
+Repository Pages must first be enabled with **Settings → Pages → Build and deployment → Source → GitHub Actions**. The workflow cannot create the Pages site when the repository's GitHub integration lacks Pages administration permission.
