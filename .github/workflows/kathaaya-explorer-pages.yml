@@ -2,7 +2,7 @@ name: Deploy KATHAAYA 360 Explorer
 on:
   push:
     branches:
-      - feat/kathaaya-360-explorer
+      - main
     paths:
       - "explorer/**"
       - ".github/workflows/kathaaya-explorer-pages.yml"
