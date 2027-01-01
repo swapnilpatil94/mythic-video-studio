@@ -1,37 +1,13 @@
 const stories = {
-  court: {
-    title: "The royal court",
-    kicker: "RAMAYANA · AYODHYA KANDA · MOMENT 01",
-    excerpt: "Ayodhya was preparing for a celebration. King Dasharatha had resolved to appoint Rama, his eldest son, as heir to the throne.",
-    paragraphs: [
-      "Ayodhya was preparing for a celebration. King Dasharatha had resolved to appoint Rama, his eldest son, as the heir to the throne. The people welcomed the news with joy.",
-      "The royal court stood at the heart of the kingdom. Yet the decision that would change the city was being shaped elsewhere, behind palace doors."
-    ],
-    focus: [-13, 6, -11]
-  },
-  promise: {
-    title: "Two ancient promises",
-    kicker: "RAMAYANA · AYODHYA KANDA · MOMENT 02",
-    excerpt: "A queen recalled two promises. Her requests would turn a coronation into a crisis.",
-    paragraphs: [
-      "Kaikeyi recalled two boons that Dasharatha had once promised her. She asked that Bharata be crowned king and that Rama spend fourteen years in forest exile.",
-      "Dasharatha was overcome with grief. Bound by his word, he faced a choice that would bring sorrow to the kingdom. Details vary across Ramayana traditions."
-    ],
-    focus: [0, 10, -18]
-  },
-  departure: {
-    title: "The city gates",
-    kicker: "RAMAYANA · AYODHYA KANDA · MOMENT 03",
-    excerpt: "Rama accepted exile. Sita and Lakshmana chose to accompany him beyond the city.",
-    paragraphs: [
-      "Rama accepted the exile. Sita chose to accompany him, and Lakshmana would not remain behind. Together they prepared to leave the life they had known.",
-      "The people of Ayodhya watched their prince depart. A coronation had become a farewell, and the forest journey had begun."
-    ],
-    focus: [15, 5, 4]
-  }
+  court:{title:"A kingdom prepares",kicker:"RAMAYANA · AYODHYA KANDA · CHAPTER 01",excerpt:"Ayodhya rejoices as Dasharatha announces his intention to crown Rama.",paragraphs:["Ayodhya is imagined in celebration: streets adorned, lamps prepared and citizens hopeful. King Dasharatha, now advanced in age, wishes to place the kingdom in the hands of Rama, his eldest son.","The announcement brings joy to the city. Rama is loved for his composure, generosity and regard for dharma. Yet the celebration is only the beginning of events that will test the royal household.","This is a literary interpretation of the Ayodhya Kanda. The cityscape is imaginative, not an archaeological reconstruction."],focus:[-14,15.5,-6.8]},
+  counsel:{title:"A whisper in the palace",kicker:"RAMAYANA · AYODHYA KANDA · CHAPTER 02",excerpt:"Manthara's counsel changes how Kaikeyi sees the coming coronation.",paragraphs:["Manthara, a trusted attendant of Queen Kaikeyi, speaks to her about Rama's coming coronation. She urges Kaikeyi to think of Bharata's future and warns that the balance of power in the palace may change.","Kaikeyi's mood shifts. What had seemed like a joyous royal occasion becomes, in her mind, a question of promises, succession and a mother's duty to her son.","The emphasis of this conversation differs across Ramayana tellings. This retelling focuses on the turning point without treating every version as identical."],focus:[-34,7,-24]},
+  promise:{title:"The two boons",kicker:"RAMAYANA · AYODHYA KANDA · CHAPTER 03",excerpt:"Kaikeyi asks Dasharatha to honour two promises made long ago.",paragraphs:["Kaikeyi reminds Dasharatha of two boons he had once pledged to grant her. She asks that Bharata be crowned king and that Rama be sent into forest exile for fourteen years.","Dasharatha is devastated. The request collides with his love for Rama and his obligation to keep his word. The palace prepared for a coronation becomes a place of grief.","The number of years and wording of the boons are central to many familiar traditions; regional and textual retellings can vary."],focus:[0,12,-15]},
+  acceptance:{title:"Rama's resolve",kicker:"RAMAYANA · AYODHYA KANDA · CHAPTER 04",excerpt:"Rama accepts the decree and places his father's word above the throne.",paragraphs:["When Rama learns of Kaikeyi's demands, he does not respond with a struggle for the throne. He accepts the exile, determined that Dasharatha's promise should not be broken.","For Rama, the moment becomes a test of duty, restraint and filial devotion. The kingdom sees the heir it expected to crown prepare instead to leave it.","This scene invites reflection on the tensions between duty, justice and compassion."],focus:[-13,8,-8]},
+  sita:{title:"Sita chooses the path",kicker:"RAMAYANA · AYODHYA KANDA · CHAPTER 05",excerpt:"Sita resolves to accompany Rama into exile.",paragraphs:["Sita refuses to remain in the palace while Rama goes into exile. She explains that their life together cannot be separated by comfort or hardship, and resolves to accompany him.","Her decision is an act of agency and conviction. Across Ramayana traditions, Sita's words and the details of this exchange are rendered in different ways.","In this retelling, Sita is not merely carried along by events; she makes a consequential choice."],focus:[-24,4,4]},
+  lakshmana:{title:"Lakshmana's vow",kicker:"RAMAYANA · AYODHYA KANDA · CHAPTER 06",excerpt:"Lakshmana chooses to stand beside Rama and Sita in the forest.",paragraphs:["Lakshmana is determined not to remain behind. He offers to accompany Rama and Sita, bringing his courage and loyalty to the difficult journey ahead.","The three prepare to leave Ayodhya, each shaped by a different resolve: Rama's acceptance, Sita's choice and Lakshmana's devotion.","The forest journey begins with the choices of those who love and stand beside one another."],focus:[23,4,5]},
+  departure:{title:"The city watches them leave",kicker:"RAMAYANA · AYODHYA KANDA · CHAPTER 07",excerpt:"Rama, Sita and Lakshmana leave Ayodhya as the city grieves.",paragraphs:["The people of Ayodhya cannot easily accept the departure of the prince they expected to see crowned. Their grief follows the departing trio beyond the familiar streets and towards the forest road.","A coronation has become a farewell. The city remains behind as the next movement of the Ramayana begins: the years of forest life and events far from the palace.","This first KATHAAYA world ends at the threshold of the forest. The wider Ramayana will be developed in later worlds, not compressed into this opening expedition."],focus:[20,5.5,0]}
 };
-
-const storyOrder = ["court", "promise", "departure"];
+const storyOrder = ["court","counsel","promise","acceptance","sita","lakshmana","departure"];
 const discovered = new Set();
 let activeStory = "court";
 let renderer, scene, camera, controls, raycaster, pointer, animationFrame;
@@ -92,6 +68,7 @@ function createMarker(parent, id, x, y, z) {
   group.add(ring, core, halo);
   group.position.set(x, y, z);
   group.userData.storyId = id;
+  group.userData.baseY = y;
   parent.add(group);
   markerMeshes.push(group);
   return group;
@@ -223,7 +200,11 @@ function createWorld() {
   }
 
   createMarker(world, "court", -14, 15.5, -6.8);
-  createMarker(world, "promise", 0, 27, -14);
+  createMarker(world, "counsel", -34, 7, -24);
+  createMarker(world, "promise", 0, 12, -15);
+  createMarker(world, "acceptance", -13, 8, -8);
+  createMarker(world, "sita", -24, 4, 4);
+  createMarker(world, "lakshmana", 23, 4, 5);
   createMarker(world, "departure", 20, 5.5, 0);
 
   // Fine points of light across the dusk sky.
@@ -277,7 +258,7 @@ function resizeWorld() {
 function animate() {
   animationFrame = requestAnimationFrame(animate);
   markerMeshes.forEach((marker, i) => {
-    marker.position.y += Math.sin(performance.now() * .0017 + i * 2) * .0025;
+    marker.position.y = marker.userData.baseY + Math.sin(performance.now() * .0017 + i * 2) * .32;
     marker.rotation.y += .003;
   });
   controls.update();
@@ -303,7 +284,7 @@ function openStory(id) {
     return p;
   }));
   $("storyExcerpt").textContent = story.excerpt;
-  $("panelTitle").innerHTML = story.title === "The royal court" ? "The royal<br>court." : story.title === "Two ancient promises" ? "Two ancient<br><em>promises.</em>" : "The city<br><em>gates.</em>";
+  $("panelTitle").textContent = story.title;
   $("panelLead").textContent = story.excerpt;
   $("storyModal").classList.add("open");
   $("storyModal").setAttribute("aria-hidden", "false");
@@ -324,7 +305,7 @@ function closeStory() {
 }
 function updateDiscoveries() {
   $("discoveryCount").textContent = discovered.size;
-  $("chapterCount").textContent = String(discovered.size).padStart(2, "0") + " / 03 FOUND";
+  $("chapterCount").textContent = String(discovered.size).padStart(2, "0") + " / " + String(storyOrder.length).padStart(2, "0") + " FOUND";
   $("progressFill").style.width = (discovered.size / storyOrder.length * 100) + "%";
   document.querySelectorAll("[data-hotspot]").forEach(button => {
     const found = discovered.has(button.dataset.hotspot);

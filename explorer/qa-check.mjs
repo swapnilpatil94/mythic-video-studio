@@ -12,7 +12,7 @@ const requiredIds = [
   "zoomIn", "zoomOut", "autoRotate", "fullscreen"
 ];
 for (const id of requiredIds) assert.match(html, new RegExp('id="' + id + '"'), "Missing UI element: " + id);
-for (const id of ["court", "promise", "departure"]) assert.ok(js.includes(id), "Missing story node: " + id);
+for (const id of ["court", "counsel", "promise", "acceptance", "sita", "lakshmana", "departure"]) assert.ok(js.includes(id), "Missing story node: " + id);
 
 assert.match(html, /three@0\.128\.0/, "Pinned Three.js dependency is missing");
 assert.match(html, /Ram_Ki_Paidi_waterfront\.jpg/, "Ayodhya hero photo is missing");
@@ -23,4 +23,5 @@ assert.match(js, /setPixelRatio\(Math\.min/, "Device pixel ratio is not capped")
 assert.match(css, /prefers-reduced-motion/, "Reduced-motion support is missing");
 assert.match(css, /#panorama canvas/, "3D canvas layout is missing");
 
+assert.match(js, /storyOrder = \["court","counsel","promise","acceptance","sita","lakshmana","departure"\]/, "Seven-chapter Ayodhya journey is missing");
 console.log("KATHAAYA QA passed: interface, 3 story nodes, 3D engine, controls, responsive styling and disclosures.");
