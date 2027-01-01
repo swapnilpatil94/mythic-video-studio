@@ -25,6 +25,7 @@ footer{position:fixed;z-index:3;left:0;right:0;bottom:0;padding:0 var(--edge) ca
 #line{flex:1;display:flex;gap:5px}#line i{flex:1;height:3px;border-radius:2px;background:var(--line);overflow:hidden}#line i::after{content:"";display:block;height:100%;width:100%;background:var(--paper);transform-origin:0 0;transform:scaleX(var(--p,0))}
 #read{padding:0 10px;font-weight:600}#next{padding:0 8px 0 16px;border-radius:8px;font-weight:600;max-width:46vw}#next span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .told #next{background:var(--sindoor);color:#fff}.told #next:hover{background:#c23a22}
+#pins{position:fixed;inset:0;overflow:hidden}
 .pin{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:8px;height:44px;margin:-22px 0 0 -22px;padding-right:10px;font-weight:600;font-size:15px;text-shadow:0 1px 3px #000,0 0 12px rgba(0,0,0,.8);white-space:nowrap;will-change:transform}
 .pin::before{content:"";width:14px;height:14px;margin:0 7px 0 15px;border-radius:50%;background:var(--paper);box-shadow:0 0 0 4px rgba(216,69,43,.95),0 2px 10px #000}.pin.seen::before{background:transparent;box-shadow:0 0 0 3px rgba(247,240,228,.85),0 2px 10px #000}.pin:hover::before{background:#fff}
 #intro{position:fixed;z-index:5;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:24px 22px calc(9vh + env(safe-area-inset-bottom));pointer-events:none;transition:opacity .9s,visibility .9s}

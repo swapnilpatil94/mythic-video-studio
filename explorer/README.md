@@ -15,6 +15,6 @@ Run it: `python3 -m http.server 8080` in this folder. Check it: `node qa-check.m
 | `audio/` | Narration and `timing.json` |
 | `sw.js`, `manifest.webmanifest` | Offline use and installing as an app |
 
-Changing any narration text means re-recording it; changing a picture usually means new camera moves and notes. Both are described in `../panorama/README.md`.
+Changing any narration text means re-recording it; changing a picture usually means new camera moves and notes. Both are described in `../panorama/README.md`. Then raise the `MEDIA` number in `sw.js`, or returning visitors keep the old file.
 
 **Honesty.** The pictures are AI artworks, not records of real places. The voices are synthetic. The retelling is original, follows Valmiki, and says where later traditions differ. Sarga numbers follow the common southern text.

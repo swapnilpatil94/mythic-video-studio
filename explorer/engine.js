@@ -18,8 +18,8 @@ vec3 world(sampler2D t,vec2 uv,vec4 w,vec2 lamp){
   }
   vec3 c=texture2D(t,uv).rgb;
   if(lamp.x>0.&&still<.5){
-    float warm=smoothstep(.45,.95,c.r)*smoothstep(.02,.35,c.r-c.b);
-    float fl=n(vec2(time*5.,floor(uv.x*40.)))*.6+n(vec2(time*11.,floor(uv.y*20.)+9.))*.4-.5;
+    float warm=smoothstep(.45,.95,c.r)*smoothstep(.02,.35,c.r-c.b)*smoothstep(.35,.75,c.g);
+    float fl=sin(time*7.3+4.*sin(uv.x*6.2832*7.)+3.*cos(uv.y*21.))*.55+sin(time*12.1+5.*sin(uv.x*6.2832*5.+1.7)+uv.y*17.)*.45;
     c*=1.+lamp.x*(warm*fl*.5+fl*.05);
   }
   // soften the two poles, where any flat image of a sphere pinches
