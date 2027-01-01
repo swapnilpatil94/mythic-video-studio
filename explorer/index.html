@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b0c0b">
-  <meta name="description" content="Enter the worlds of Indian epics through immersive 360-degree interactive storytelling.">
-  <title>KATHAAYA — Enter the Epic</title>
+  <meta name="description" content="Explore an immersive, interactive Ramayana story world. Discover Ayodhya, its characters and the turning points of the Ayodhya Kanda.">
+  <title>KATHAAYA — Ramayana: The Ayodhya Expedition</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -64,14 +64,14 @@
           <div class="chapter-meta"><span>AYODHYA KANDA</span><span>7 STORY CHAPTERS</span></div>
           <div class="story-excerpt" id="storyExcerpt">Ayodhya prepares for Rama's coronation. Discover the choices that turn celebration into farewell.</div>
           <button class="read-story" id="readStory" type="button">Open the story <span>↗</span></button>
-          <div class="discoveries"><span>DISCOVERIES</span><div><b id="discoveryCount">0</b><small> / 3 found</small></div></div>
+          <div class="discoveries"><span>DISCOVERIES</span><div><b id="discoveryCount">0</b><small> / 7 found</small></div></div>
           <div class="discovery-list" id="discoveryList"><button type="button" data-hotspot="court"><span class="discovery-icon">✦</span><span><b>A kingdom prepares</b><small>The coming coronation</small></span><span class="discovery-state">○</span></button>
 <button type="button" data-hotspot="counsel"><span class="discovery-icon">✦</span><span><b>A whisper in the palace</b><small>Manthara speaks to Kaikeyi</small></span><span class="discovery-state">○</span></button>
 <button type="button" data-hotspot="promise"><span class="discovery-icon">✦</span><span><b>The two boons</b><small>A promise comes due</small></span><span class="discovery-state">○</span></button>
 <button type="button" data-hotspot="acceptance"><span class="discovery-icon">✦</span><span><b>Rama's resolve</b><small>Choosing the forest</small></span><span class="discovery-state">○</span></button>
 <button type="button" data-hotspot="sita"><span class="discovery-icon">✦</span><span><b>Sita chooses the path</b><small>A decision of her own</small></span><span class="discovery-state">○</span></button>
 <button type="button" data-hotspot="lakshmana"><span class="discovery-icon">✦</span><span><b>Lakshmana's vow</b><small>Standing beside his brother</small></span><span class="discovery-state">○</span></button>
-<button type="button" data-hotspot="departure"><span class="discovery-icon">✦</span><span><b>The city watches them leave</b><small>The forest journey begins</small></span><span class="discovery-state">○</span></button></div>
+<button type="button" data-hotspot="departure"><span class="discovery-icon">✦</span><span><b>The city watches them leave</b><small>The forest journey begins</small></span><span class="discovery-state">○</span></button></div><button class="reset-progress" id="resetProgress" type="button">Reset expedition progress</button>
         </aside>
       </div>
       <p class="asset-disclosure">The 3D environment is an original, stylised artistic interpretation inspired by the epic tradition. It is not a claim of archaeological reconstruction. The hero photograph shows present-day Ram Ki Paidi, Ayodhya (CC0, Wikimedia Commons).</p>
@@ -79,7 +79,7 @@
     <section class="closing-section" id="about"><p class="eyebrow">THE KATHAAYA METHOD</p><h2>Not just a story.<br><em>A world to discover.</em></h2><p>Explore at your own pace. Follow the places. Meet the characters. Discover the stories connected to every corner.</p><button class="primary-button" id="returnToExplorer" type="button">Return to the world <span>↑</span></button></section>
   </main>
   <footer><a class="brand footer-brand" href="#home"><span class="brand-mark">क</span><span><strong>KATHAAYA</strong><small>BY GETBYTERUSH</small></span></a><span>AN INDEPENDENT STORY EXPLORATION PROJECT</span><a href="https://commons.wikimedia.org/wiki/File:Ram_Ki_Paidi_waterfront.jpg" target="_blank" rel="noreferrer">HERO PHOTO · CC0 ↗</a></footer>
-  <div class="story-modal" id="storyModal" aria-hidden="true"><div class="modal-backdrop" data-close-modal></div><article class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="closeModal" type="button" aria-label="Close story">×</button><p class="eyebrow" id="modalKicker">RAMAYANA · AYODHYA KANDA</p><h2 id="modalTitle">The royal court</h2><div class="modal-body" id="modalBody"></div><div class="modal-footer"><span>AN ORIGINAL SHORT RETELLING</span><button id="nextScene" type="button">Continue journey →</button></div></article></div>
+  <div class="story-modal" id="storyModal" aria-hidden="true"><div class="modal-backdrop" data-close-modal></div><article class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="closeModal" type="button" aria-label="Close story">×</button><p class="eyebrow" id="modalKicker">RAMAYANA · AYODHYA KANDA</p><h2 id="modalTitle">The royal court</h2><div class="modal-body" id="modalBody"></div><div class="modal-footer"><span id="modalProgress">CHAPTER 01 OF 07 · ORIGINAL RETELLING</span><div class="modal-nav"><button id="previousScene" type="button" disabled>← Previous</button><button id="nextScene" type="button">Continue journey →</button></div></div></article></div>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="./app.js"></script>
