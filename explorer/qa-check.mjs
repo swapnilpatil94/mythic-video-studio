@@ -23,7 +23,7 @@ assert.match(js, /setPixelRatio\(Math\.min/, "Device pixel ratio is not capped")
 assert.match(css, /prefers-reduced-motion/, "Reduced-motion support is missing");
 assert.match(css, /#panorama canvas/, "3D canvas layout is missing");
 
-assert.match(js, /storyOrder = ["court","counsel","promise","acceptance","sita","lakshmana","departure"]/i, "Seven-chapter Ayodhya journey is missing");
+assert.ok(js.includes('const storyOrder = ["court","counsel","promise","acceptance","sita","lakshmana","departure"];'), "Seven-chapter Ayodhya journey is missing");
 assert.equal((html.match(/data-hotspot=/g) || []).length, 7, "Exactly seven chapter entries should be visible");
 assert.equal((js.match(/createMarker\(world,/g) || []).length, 7, "Each chapter needs a 3D discovery marker");
 assert.match(js, /localStorage\.setItem\(STORAGE_KEY/, "Expedition progress is not persisted");
