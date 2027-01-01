@@ -13,6 +13,9 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preload" href="fonts/tiro-devanagari-hindi-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
+<link rel="preload" as="fetch" crossorigin href="journey.json">
+<link rel="preload" as="fetch" crossorigin href="looks.json">
+<link rel="preload" as="fetch" crossorigin href="audio/timing.json">
 </head>
 <body class="arriving">
 <canvas id="view" tabindex="0" aria-label="360 degree view. Drag, or use the arrow keys, to look around."></canvas>
@@ -33,7 +36,7 @@
 <section id="intro">
   <p class="mark">KATHAAYA</p>
   <h1><span lang="hi">रामायण के भीतर खड़े हो जाइए</span><span lang="en">Stand inside the Ramayana</span></h1>
-  <div class="enter"><button data-enter="hi" lang="hi">हिन्दी में सुनें</button><button data-enter="en" lang="en">Listen in English</button></div>
+  <div class="enter"><button data-enter="hi" disabled lang="hi">हिन्दी में सुनें</button><button data-enter="en" disabled lang="en">Listen in English</button></div>
   <p class="tip"><span lang="hi">हेडफ़ोन लगाइए</span><span lang="en">Best with headphones</span></p>
 </section>
 

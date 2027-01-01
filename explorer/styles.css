@@ -32,6 +32,7 @@ footer{position:fixed;z-index:3;left:0;right:0;bottom:0;padding:0 var(--edge) ca
 body:not(.arriving) #intro{opacity:0;visibility:hidden}.arriving .shade{background:linear-gradient(rgba(8,6,12,.35),transparent 30%,rgba(8,6,12,.9))}
 .mark{position:absolute;top:calc(22px + env(safe-area-inset-top));margin:0;font:600 17px/1 var(--ui);letter-spacing:.06em;text-shadow:0 1px 14px #000}
 #intro h1{margin:0;font:400 clamp(33px,5.4vw,66px)/1.22 var(--read);text-shadow:0 2px 26px rgba(0,0,0,.75);text-wrap:balance}#intro h1 span{display:block}#intro h1 [lang=en]{font-size:.56em;line-height:1.4;color:var(--dim)}
+.enter button{transition:opacity .4s}.enter button:disabled{opacity:.5}
 .enter{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:28px 0 14px;pointer-events:auto}.enter button{min-height:54px;padding:0 28px;border-radius:8px;font-weight:600;font-size:18px;background:var(--paper);color:#1a1310}.enter button:first-child{background:var(--sindoor);color:#fff}.enter button:hover{filter:brightness(1.08)}
 .tip{margin:0;color:var(--dim);font-size:15px}.tip span+span::before{content:" / "}
 dialog{border:0;padding:30px 30px 34px;color:#241a16;background:var(--paper);border-radius:12px;width:min(520px,calc(100vw - 24px));max-height:min(78vh,760px);overflow:auto;color-scheme:light;overscroll-behavior:contain}dialog::backdrop{background:rgba(8,6,12,.55)}

@@ -174,6 +174,6 @@ try {
   const [j, k, t] = await Promise.all([json("journey.json"), json("looks.json"), json("audio/timing.json")]); scenes = j.scenes; looks = k; timing = t;
   for (let i = 0; i < 4; i++)$("line").append(document.createElement("i"));
   pano = new Panorama(view); air = new Air($("air"), pano); requestAnimationFrame(frame);
-  const want = scenes.findIndex(s => s.id === (q.get("s") || save.at)); await visit(Math.max(0, want), { push: false });
+  const want = scenes.findIndex(s => s.id === (q.get("s") || save.at)); await visit(Math.max(0, want), { push: false }); document.querySelectorAll("[data-enter]").forEach(b => b.disabled = false);
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
 } catch (e) { console.error(e); toast(e.message === "webgl" ? "This browser cannot show 360 degree worlds. Please try Chrome or Safari." : T("fail")); }
