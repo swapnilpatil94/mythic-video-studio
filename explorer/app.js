@@ -1,184 +1,382 @@
-const PANORAMA_URL = "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Mysore_palace_panorama_%286%29.jpg/4096px-Mysore_palace_panorama_%286%29.jpg";
-
 const stories = {
   court: {
     title: "The royal court",
-    kicker: "RAMAYANA · AYODHYA KANDA",
+    kicker: "RAMAYANA · AYODHYA KANDA · MOMENT 01",
     excerpt: "Ayodhya was preparing for a celebration. King Dasharatha had resolved to appoint Rama, his eldest son, as heir to the throne.",
     paragraphs: [
       "Ayodhya was preparing for a celebration. King Dasharatha had resolved to appoint Rama, his eldest son, as the heir to the throne. The people welcomed the news with joy.",
       "The royal court stood at the heart of the kingdom. Yet the decision that would change the city was being shaped elsewhere, behind palace doors."
-    ]
+    ],
+    focus: [-13, 6, -11]
   },
   promise: {
     title: "Two ancient promises",
-    kicker: "RAMAYANA · AYODHYA KANDA",
+    kicker: "RAMAYANA · AYODHYA KANDA · MOMENT 02",
     excerpt: "A queen recalled two promises. Her requests would turn a coronation into a crisis.",
     paragraphs: [
       "Kaikeyi recalled two boons that Dasharatha had once promised her. She asked that Bharata be crowned king and that Rama spend fourteen years in forest exile.",
       "Dasharatha was overcome with grief. Bound by his word, he faced a choice that would bring sorrow to the kingdom. Details vary across Ramayana traditions."
-    ]
+    ],
+    focus: [0, 10, -18]
   },
   departure: {
     title: "The city gates",
-    kicker: "RAMAYANA · AYODHYA KANDA",
+    kicker: "RAMAYANA · AYODHYA KANDA · MOMENT 03",
     excerpt: "Rama accepted exile. Sita and Lakshmana chose to accompany him beyond the city.",
     paragraphs: [
       "Rama accepted the exile. Sita chose to accompany him, and Lakshmana would not remain behind. Together they prepared to leave the life they had known.",
       "The people of Ayodhya watched their prince depart. A coronation had become a farewell, and the forest journey had begun."
-    ]
+    ],
+    focus: [15, 5, 4]
   }
 };
 
 const storyOrder = ["court", "promise", "departure"];
 const discovered = new Set();
 let activeStory = "court";
+let renderer, scene, camera, controls, raycaster, pointer, animationFrame;
+let markerMeshes = [];
 let rotating = true;
-let viewer;
+let resizeObserver;
 
-const panorama = document.getElementById("panorama");
-const viewHint = document.getElementById("viewHint");
+const $ = id => document.getElementById(id);
+const host = $("panorama");
+const viewHint = $("viewHint");
 
-function setViewerError(message) {
-  viewHint.textContent = message;
-  panorama.classList.add("viewer-error");
+function material(color, roughness = 0.88, metalness = 0) {
+  return new THREE.MeshStandardMaterial({ color, roughness, metalness });
 }
+function box(parent, x, y, z, w, h, d, color, options = {}) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material(color, options.roughness ?? 0.88, options.metalness ?? 0));
+  mesh.position.set(x, y, z);
+  if (options.rotationY) mesh.rotation.y = options.rotationY;
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+function cylinder(parent, x, y, z, rt, rb, h, color, segments = 12) {
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, segments), material(color));
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+function dome(parent, x, y, z, radius, color) {
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), material(color));
+  mesh.position.set(x, y, z);
+  mesh.scale.y = 0.82;
+  mesh.castShadow = true;
+  parent.add(mesh);
+  cylinder(parent, x, y + radius * 0.94, z, radius * 0.12, radius * 0.12, radius * 0.3, "#d8b77c", 8);
+  return mesh;
+}
+function createTree(parent, x, z, scale = 1) {
+  cylinder(parent, x, 2 * scale, z, .48 * scale, .7 * scale, 4 * scale, "#5b3825", 8);
+  const leaves = ["#43563c", "#536a46", "#6b7046"];
+  for (let i = 0; i < 3; i++) {
+    const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(2.5 * scale - i * .35, 1), material(leaves[i]));
+    crown.position.set(x + (i - 1) * .45 * scale, 4.2 * scale + i * 1.05 * scale, z + (i % 2) * .4 * scale);
+    crown.castShadow = true;
+    parent.add(crown);
+  }
+}
+function createMarker(parent, id, x, y, z) {
+  const group = new THREE.Group();
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.05, .09, 8, 32), new THREE.MeshBasicMaterial({ color: 0xf0cd88 }));
+  ring.rotation.x = Math.PI / 2;
+  const core = new THREE.Mesh(new THREE.SphereGeometry(.38, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffe6b0 }));
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(1.48, .025, 6, 36), new THREE.MeshBasicMaterial({ color: 0xe6bc74, transparent: true, opacity: .55 }));
+  halo.rotation.x = Math.PI / 2;
+  group.add(ring, core, halo);
+  group.position.set(x, y, z);
+  group.userData.storyId = id;
+  parent.add(group);
+  markerMeshes.push(group);
+  return group;
+}
+function createWorld() {
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color("#1d252b");
+  scene.fog = new THREE.FogExp2("#1d252b", .0036);
 
-if (window.pannellum) {
-  viewer = pannellum.viewer("panorama", {
-    default: {
-      firstScene: "palace-reference",
-      autoLoad: true,
-      showControls: false,
-      showFullscreenCtrl: false,
-      showZoomCtrl: false,
-      compass: false,
-      mouseZoom: true,
-      draggable: true,
-      friction: 0.12,
-      autoRotate: -1.2,
-      autoRotateInactivityDelay: 5000,
-      autoRotateStopDelay: 1500,
-      minHfov: 45,
-      maxHfov: 110,
-      hfov: 92,
-      pitch: -3,
-      yaw: 0
-    },
-    scenes: {
-      "palace-reference": {
-        title: "Mysore Palace · 360° reference panorama",
-        type: "equirectangular",
-        panorama: PANORAMA_URL,
-        hotSpots: [
-          { pitch: -2, yaw: -42, type: "info", text: "The royal court", cssClass: "kathaaya-hotspot", createTooltipFunc: makeHotspot, createTooltipArgs: "court" },
-          { pitch: -7, yaw: 4, type: "info", text: "Two ancient promises", cssClass: "kathaaya-hotspot", createTooltipFunc: makeHotspot, createTooltipArgs: "promise" },
-          { pitch: -5, yaw: 48, type: "info", text: "The city gates", cssClass: "kathaaya-hotspot", createTooltipFunc: makeHotspot, createTooltipArgs: "departure" }
-        ]
-      }
-    }
+  camera = new THREE.PerspectiveCamera(52, host.clientWidth / host.clientHeight, .1, 500);
+  camera.position.set(0, 20, 52);
+
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
+  renderer.setSize(host.clientWidth, host.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  renderer.domElement.setAttribute("aria-label", "Drag to orbit the 3D Ayodhya world. Tap a glowing marker to discover a story.");
+  host.prepend(renderer.domElement);
+
+  controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.target.set(0, 7, -7);
+  controls.enableDamping = true;
+  controls.dampingFactor = .055;
+  controls.minDistance = 22;
+  controls.maxDistance = 95;
+  controls.maxPolarAngle = Math.PI * .49;
+  controls.minPolarAngle = .22;
+  controls.autoRotate = true;
+  controls.autoRotateSpeed = .28;
+  controls.enablePan = true;
+
+  scene.add(new THREE.HemisphereLight("#d9d5c4", "#6a4932", 1.25));
+  const sun = new THREE.DirectionalLight("#ffd7a0", 2.2);
+  sun.position.set(-35, 55, 28);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.left = -90; sun.shadow.camera.right = 90;
+  sun.shadow.camera.top = 90; sun.shadow.camera.bottom = -90;
+  scene.add(sun);
+  const riverLight = new THREE.PointLight("#d28e58", 85, 100);
+  riverLight.position.set(0, 14, -43);
+  scene.add(riverLight);
+
+  const world = new THREE.Group();
+  scene.add(world);
+
+  // Ground and the Sarayu: a poetic, non-literal landscape.
+  box(world, 0, -.8, -2, 190, 1.5, 145, "#9a805b");
+  const river = new THREE.Mesh(new THREE.PlaneGeometry(190, 52, 1, 1), new THREE.MeshStandardMaterial({ color: "#315e69", roughness: .24, metalness: .16, transparent: true, opacity: .95 }));
+  river.rotation.x = -Math.PI / 2;
+  river.position.set(0, .03, -55);
+  world.add(river);
+  for (let i = 0; i < 5; i++) {
+    const ripple = new THREE.Mesh(new THREE.TorusGeometry(7 + i * 4, .035, 4, 90), new THREE.MeshBasicMaterial({ color: "#9bb4a9", transparent: true, opacity: .14 }));
+    ripple.rotation.x = Math.PI / 2;
+    ripple.position.set((i - 2) * 17, .12, -53 + (i % 2) * 8);
+    ripple.scale.set(1.5, .55, 1);
+    world.add(ripple);
+  }
+
+  // Broad ghats descend toward the river.
+  for (let i = 0; i < 8; i++) {
+    box(world, 0, .1 + i * .08, -23 - i * 3.1, 112, .34, 3.2, i % 2 ? "#b89b70" : "#c8ad82");
+  }
+
+  // Palace plinth and stepped facade.
+  box(world, 0, 1.1, -15, 54, 2.2, 22, "#8b6748");
+  box(world, 0, 3.0, -15, 49, 1.4, 19, "#d2b58a");
+  box(world, 0, 9.1, -15, 43, 11, 13, "#b99063");
+  box(world, 0, 15, -15, 49, 1.1, 17, "#dfc398");
+  box(world, 0, 17.2, -15, 38, 3.2, 12, "#a97c54");
+
+  // Recesses and colonnade.
+  for (let x = -17; x <= 17; x += 5.7) {
+    cylinder(world, x, 8.4, -7.9, .48, .62, 10, "#e1c79b", 16);
+    cylinder(world, x, 3.45, -7.9, .9, .9, .45, "#9a704b", 16);
+    cylinder(world, x, 13.25, -7.9, .9, .9, .42, "#9a704b", 16);
+  }
+  for (let x of [-13, 0, 13]) {
+    box(world, x, 8.7, -7.2, 3.4, 10, .45, "#634a37");
+    box(world, x, 8.6, -6.9, 1.2, 7.6, .18, "#d8bd90");
+  }
+
+  // Central mandapa and domed towers.
+  box(world, 0, 20, -15, 15, 4, 13, "#c8a477");
+  dome(world, 0, 22.1, -15, 6.4, "#d9bd8e");
+  for (const x of [-18, 18]) {
+    box(world, x, 18.7, -15, 9, 5, 10, "#c39a6c");
+    dome(world, x, 21.3, -15, 4.1, "#d9bd8e");
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(2.4, 7, 12), material("#a9784e"));
+    spire.position.set(x, 27, -15);
+    spire.castShadow = true;
+    world.add(spire);
+  }
+  const finial = new THREE.Mesh(new THREE.ConeGeometry(.55, 3.8, 8), material("#e5c987", .4, .35));
+  finial.position.set(0, 30.1, -15);
+  world.add(finial);
+
+  // Courtyard lamps.
+  for (let x = -22; x <= 22; x += 4) {
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(.22, 8, 8), new THREE.MeshBasicMaterial({ color: "#ffc77b" }));
+    lamp.position.set(x, 2.2, -1);
+    world.add(lamp);
+    const glow = new THREE.PointLight("#ffb96b", 1.8, 9);
+    glow.position.copy(lamp.position);
+    world.add(glow);
+  }
+
+  // Trees and low buildings give the city a readable horizon.
+  for (const [x, z, s] of [[-43,-8,1.35],[-34,-28,1],[-48,-40,1.15],[42,-7,1.25],[34,-31,1],[49,-40,1.2],[-55,18,.9],[55,20,.95]]) createTree(world, x, z, s);
+  for (let i = 0; i < 12; i++) {
+    const x = -58 + i * 10.5;
+    if (Math.abs(x) < 28) continue;
+    const h = 5 + (i % 4) * 1.7;
+    box(world, x, h / 2, -37 - (i % 3) * 3, 7, h, 7, i % 2 ? "#967354" : "#ad8963");
+    box(world, x, h + .5, -37 - (i % 3) * 3, 8, .8, 8, "#d0b184");
+  }
+
+  // Distant hills soften the horizon.
+  for (let i = 0; i < 15; i++) {
+    const hill = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), material(i % 2 ? "#48564d" : "#596052"));
+    hill.scale.set(10 + (i % 3) * 4, 5 + (i % 4), 8);
+    hill.position.set(-100 + i * 14, 1, -85 - (i % 3) * 8);
+    world.add(hill);
+  }
+
+  createMarker(world, "court", -14, 15.5, -6.8);
+  createMarker(world, "promise", 0, 27, -14);
+  createMarker(world, "departure", 20, 5.5, 0);
+
+  // Fine points of light across the dusk sky.
+  const starPositions = [];
+  for (let i = 0; i < 320; i++) {
+    starPositions.push((Math.random() - .5) * 260, 28 + Math.random() * 85, -100 + Math.random() * 180);
+  }
+  const starGeometry = new THREE.BufferGeometry();
+  starGeometry.setAttribute("position", new THREE.Float32BufferAttribute(starPositions, 3));
+  const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: "#e9d7ad", size: .32, transparent: true, opacity: .65 }));
+  scene.add(stars);
+
+  raycaster = new THREE.Raycaster();
+  pointer = new THREE.Vector2();
+  renderer.domElement.addEventListener("pointerdown", onWorldPointer);
+  renderer.domElement.addEventListener("webglcontextlost", event => {
+    event.preventDefault();
+    viewHint.textContent = "3D GRAPHICS PAUSED · RELOAD THIS PAGE TO RESTORE THE WORLD";
   });
-  viewer.on("load", () => { viewHint.textContent = "DRAG TO LOOK AROUND · SCROLL TO ZOOM"; });
-  viewer.on("error", () => { setViewerError("PANORAMA COULD NOT LOAD · CHECK YOUR CONNECTION"); });
-} else {
-  setViewerError("THE 360° VIEWER COULD NOT LOAD · REFRESH TO TRY AGAIN");
-  document.querySelectorAll(".viewer-controls button").forEach(button => { button.disabled = true; });
+  renderer.domElement.addEventListener("webglcontextrestored", () => { viewHint.textContent = "DRAG TO LOOK AROUND · SELECT A STORY MARKER"; });
+  resizeObserver = new ResizeObserver(resizeWorld);
+  resizeObserver.observe(host);
+  $("worldLoading").remove();
+  viewHint.textContent = "DRAG TO LOOK AROUND · SELECT A STORY MARKER";
+  animate();
 }
-
-function makeHotspot(hotSpotDiv, id) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "kathaaya-hotspot";
-  button.textContent = "✦";
-  button.setAttribute("aria-label", "Discover: " + stories[id].title);
-  button.addEventListener("click", event => {
-    event.stopPropagation();
-    openStory(id);
+function onWorldPointer(event) {
+  if (event.button !== 0) return;
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const targets = [];
+  markerMeshes.forEach(marker => marker.traverse(child => { if (child.isMesh) targets.push(child); }));
+  const hit = raycaster.intersectObjects(targets, false)[0];
+  if (hit) {
+    let node = hit.object;
+    while (node && !node.userData.storyId) node = node.parent;
+    if (node?.userData.storyId) openStory(node.userData.storyId);
+  }
+}
+function resizeWorld() {
+  if (!renderer || !camera) return;
+  const width = Math.max(1, host.clientWidth);
+  const height = Math.max(1, host.clientHeight);
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+  renderer.setSize(width, height);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
+}
+function animate() {
+  animationFrame = requestAnimationFrame(animate);
+  markerMeshes.forEach((marker, i) => {
+    marker.position.y += Math.sin(performance.now() * .0017 + i * 2) * .0025;
+    marker.rotation.y += .003;
   });
-  hotSpotDiv.appendChild(button);
+  controls.update();
+  renderer.render(scene, camera);
 }
-
+function setFocus(id) {
+  const focus = stories[id].focus;
+  const target = new THREE.Vector3(...focus);
+  controls.target.copy(target);
+  camera.position.set(focus[0] + 7, focus[1] + 12, focus[2] + 31);
+  controls.update();
+}
 function openStory(id) {
   const story = stories[id];
   if (!story) return;
   activeStory = id;
   discovered.add(id);
-  document.getElementById("modalKicker").textContent = story.kicker;
-  document.getElementById("modalTitle").textContent = story.title;
-  const body = document.getElementById("modalBody");
-  body.replaceChildren(...story.paragraphs.map(paragraph => {
+  $("modalKicker").textContent = story.kicker;
+  $("modalTitle").textContent = story.title;
+  $("modalBody").replaceChildren(...story.paragraphs.map(paragraph => {
     const p = document.createElement("p");
     p.textContent = paragraph;
     return p;
   }));
-  document.getElementById("storyExcerpt").textContent = story.excerpt;
-  document.getElementById("readStory").setAttribute("aria-label", "Read " + story.title);
-  document.getElementById("storyModal").classList.add("open");
-  document.getElementById("storyModal").setAttribute("aria-hidden", "false");
+  $("storyExcerpt").textContent = story.excerpt;
+  $("panelTitle").innerHTML = story.title === "The royal court" ? "The royal<br>court." : story.title === "Two ancient promises" ? "Two ancient<br><em>promises.</em>" : "The city<br><em>gates.</em>";
+  $("panelLead").textContent = story.excerpt;
+  $("storyModal").classList.add("open");
+  $("storyModal").setAttribute("aria-hidden", "false");
   document.body.style.overflow = "hidden";
   updateDiscoveries();
-  document.getElementById("closeModal").focus();
+  if (controls) controls.autoRotate = false;
+  rotating = false;
+  $("autoRotate").classList.remove("selected");
+  $("autoRotate").setAttribute("aria-pressed", "false");
+  setFocus(id);
+  $("closeModal").focus();
 }
-
 function closeStory() {
-  document.getElementById("storyModal").classList.remove("open");
-  document.getElementById("storyModal").setAttribute("aria-hidden", "true");
+  $("storyModal").classList.remove("open");
+  $("storyModal").setAttribute("aria-hidden", "true");
   document.body.style.overflow = "";
-  document.getElementById("readStory").focus();
+  $("readStory").focus();
 }
-
 function updateDiscoveries() {
-  document.getElementById("discoveryCount").textContent = discovered.size;
-  document.querySelector(".panel-kicker span").textContent = String(discovered.size).padStart(2, "0") + " / 03 FOUND";
-  document.querySelector(".progress-fill").style.width = (discovered.size / storyOrder.length * 100) + "%";
+  $("discoveryCount").textContent = discovered.size;
+  $("chapterCount").textContent = String(discovered.size).padStart(2, "0") + " / 03 FOUND";
+  $("progressFill").style.width = (discovered.size / storyOrder.length * 100) + "%";
   document.querySelectorAll("[data-hotspot]").forEach(button => {
     const found = discovered.has(button.dataset.hotspot);
     button.classList.toggle("found", found);
     button.querySelector(".discovery-state").textContent = found ? "✓" : "○";
   });
 }
-
 function scrollToExplorer() {
-  document.getElementById("journey").scrollIntoView({ behavior: "smooth" });
+  $("journey").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+function setRotation() {
+  rotating = !rotating;
+  controls.autoRotate = rotating;
+  $("autoRotate").classList.toggle("selected", rotating);
+  $("autoRotate").setAttribute("aria-pressed", String(rotating));
+}
+function toggleFullscreen() {
+  const target = $("panorama");
+  if (!document.fullscreenElement) target.requestFullscreen?.();
+  else document.exitFullscreen?.();
 }
 
-document.getElementById("beginJourney").addEventListener("click", scrollToExplorer);
-document.getElementById("enterWorld").addEventListener("click", scrollToExplorer);
-document.getElementById("returnToExplorer").addEventListener("click", scrollToExplorer);
-document.getElementById("readStory").addEventListener("click", () => openStory(activeStory));
-document.getElementById("closeModal").addEventListener("click", closeStory);
+$("beginJourney").addEventListener("click", scrollToExplorer);
+$("enterWorld").addEventListener("click", scrollToExplorer);
+$("returnToExplorer").addEventListener("click", scrollToExplorer);
+$("readStory").addEventListener("click", () => openStory(activeStory));
+$("closeModal").addEventListener("click", closeStory);
 document.querySelector("[data-close-modal]").addEventListener("click", closeStory);
-document.getElementById("nextScene").addEventListener("click", () => {
-  const nextIndex = storyOrder.indexOf(activeStory) + 1;
-  if (nextIndex < storyOrder.length) {
-    openStory(storyOrder[nextIndex]);
-  } else {
-    closeStory();
-  }
+$("nextScene").addEventListener("click", () => {
+  const next = storyOrder.indexOf(activeStory) + 1;
+  if (next < storyOrder.length) openStory(storyOrder[next]);
+  else closeStory();
 });
-document.querySelectorAll("[data-hotspot]").forEach(button => {
-  button.addEventListener("click", () => openStory(button.dataset.hotspot));
-});
-
-if (viewer) {
-  document.getElementById("zoomIn").addEventListener("click", () => viewer.setHfov(Math.max(45, viewer.getHfov() - 8), 250));
-  document.getElementById("zoomOut").addEventListener("click", () => viewer.setHfov(Math.min(110, viewer.getHfov() + 8), 250));
-  document.getElementById("autoRotate").setAttribute("aria-pressed", "true");
-  document.getElementById("autoRotate").classList.add("selected");
-  document.getElementById("autoRotate").addEventListener("click", event => {
-    if (rotating) {
-      viewer.stopAutoRotate();
-      rotating = false;
-    } else {
-      viewer.startAutoRotate(-1.2);
-      rotating = true;
-    }
-    event.currentTarget.classList.toggle("selected", rotating);
-    event.currentTarget.setAttribute("aria-pressed", String(rotating));
-  });
-  document.getElementById("fullscreen").addEventListener("click", () => viewer.toggleFullscreen());
-}
-
+document.querySelectorAll("[data-hotspot]").forEach(button => button.addEventListener("click", () => openStory(button.dataset.hotspot)));
+$("zoomIn").addEventListener("click", () => controls?.dollyIn(1.18));
+$("zoomOut").addEventListener("click", () => controls?.dollyOut(1.18));
+$("autoRotate").addEventListener("click", setRotation);
+$("fullscreen").addEventListener("click", toggleFullscreen);
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && document.getElementById("storyModal").classList.contains("open")) closeStory();
+  if (event.key === "Escape" && $("storyModal").classList.contains("open")) closeStory();
 });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && controls) controls.autoRotate = false;
+  else if (!document.hidden && controls) controls.autoRotate = rotating;
+});
+
+try {
+  if (!window.THREE || !THREE.OrbitControls) throw new Error("3D engine unavailable");
+  createWorld();
+} catch (error) {
+  console.error("KATHAAYA world initialisation failed:", error);
+  $("worldLoading").innerHTML = "<span class='loading-mark'>!</span><span>THE 3D WORLD COULD NOT START. PLEASE REFRESH OR TRY A MODERN BROWSER.</span>";
+  viewHint.textContent = "3D WORLD UNAVAILABLE";
+  document.querySelectorAll(".viewer-controls button").forEach(button => { button.disabled = true; });
+}
