@@ -8,7 +8,7 @@ const css = readFileSync(new URL("./styles.css", import.meta.url), "utf8");
 const requiredIds = [
   "panorama", "worldLoading", "beginJourney", "enterWorld", "returnToExplorer",
   "readStory", "storyModal", "modalTitle", "modalBody", "nextScene",
-  "discoveryCount", "chapterCount", "progressFill", "discoveryList",
+  "discoveryCount", "chapterCount", "progressFill", "discoveryList", "resetProgress", "previousScene", "modalProgress",
   "zoomIn", "zoomOut", "autoRotate", "fullscreen"
 ];
 for (const id of requiredIds) assert.match(html, new RegExp('id="' + id + '"'), "Missing UI element: " + id);
@@ -24,4 +24,4 @@ assert.match(css, /prefers-reduced-motion/, "Reduced-motion support is missing")
 assert.match(css, /#panorama canvas/, "3D canvas layout is missing");
 
 assert.match(js, /storyOrder = \["court","counsel","promise","acceptance","sita","lakshmana","departure"\]/, "Seven-chapter Ayodhya journey is missing");
-console.log("KATHAAYA QA passed: interface, 3 story nodes, 3D engine, controls, responsive styling and disclosures.");
+console.log("KATHAAYA QA passed: seven chapters, persisted progress, accessible modal navigation, 3D engine, controls, responsive styling and disclosures.");
