@@ -1,0 +1,70 @@
+name: Sharpen 360 panoramas
+# Takes the chosen raw renders from the branch render/picks (picks/<scene>.png), repaints
+# fine detail at 4096x2048, and puts the results on a branch named after panorama/detail-queue.txt line 1.
+on:
+  push:
+    branches: ["feat/kathaaya-immersive-ramayana"]
+    paths: ["panorama/detail-queue.txt"]
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.q.outputs.matrix }}
+      branch: ${{ steps.q.outputs.branch }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: q
+        run: |
+          echo "branch=$(head -1 panorama/detail-queue.txt | tr -cd 'a-z0-9-')" >> "$GITHUB_OUTPUT"
+          echo "matrix=$(tail -n +2 panorama/detail-queue.txt | grep . | jq -Rsc 'split("\n")|map(select(length>0))')" >> "$GITHUB_OUTPUT"
+  detail:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: render/picks
+          path: chosen
+      - name: Repaint detail
+        env:
+          PANO_CACHE: /tmp/pano
+          ID: ${{ matrix.id }}
+        run: |
+          panorama/render.sh --setup-only
+          pip install -q numpy pillow && pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          curl -fsSL -o /tmp/pano/up.pth https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth
+          mkdir -p out
+          python panorama/detail.py /tmp/pano/up.pth "chosen/picks/$ID.png" "$ID" "out/$ID.png" /tmp/pano/src/vendor/stable-diffusion.cpp/build/bin/sd-cli /tmp/pano
+      - uses: actions/upload-artifact@v4
+        with:
+          name: detail-${{ matrix.id }}
+          path: out/*.png
+  collect:
+    needs: [plan, detail]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      B: render/${{ needs.plan.outputs.branch }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: raw
+          merge-multiple: true
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan "$B"
+          git rm -rfq --cached .
+          git add -f raw && git commit -qm "Detailed panoramas"
+          git push -f origin "$B"

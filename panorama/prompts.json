@@ -16,5 +16,21 @@
   "setu": "On a tropical seashore under a bright sky with huge clouds. In the centre a colossal wide causeway of rocks and tree trunks stretches straight out across the turquoise ocean to the horizon. Thousands of monkey warriors carry boulders on their shoulders along it and throw them into the surf, spray flying. On a rock in the near middle two tall adult princes of equal height stand side by side seen from behind, smooth bare human backs, black hair in topknots, brown cloth wrapped at the waist, long bows and quivers, looking along the bridge. Palm trees, wet sand, sea birds.",
   "battle": "An immense ancient battlefield before the burning golden walls of Lanka, under a dark red smoky sky. In the centre one young prince, seen from behind, bare muscular human back, black hair in a topknot, quiver of arrows, brown cloth wrapped at the waist, stands tall on an open golden chariot and draws a great bow, its single arrow blazing with white-gold light. Far ahead on a black war chariot stands one huge crowned demon king in dark golden armour with many arms holding weapons. On the left monkey warriors charge with rocks and trees, on the right armoured demon soldiers with spears and shields. Dust, embers, broken banners.",
   "return": "The riverside city of Ayodhya at deep blue night, sandstone palaces and ghats glowing with many thousands of small clay oil lamps on every step, wall, rooftop and balcony. In the centre of the starry sky a magnificent golden flying palace with domes, pillars and flower garlands descends above the river, shining warmly, three small figures standing at its front. Joyful crowds in bright silk saris and white dhotis, seen from behind, hold trays of lamps and throw flower petals. Lamps floating on the dark river, reflections, drums and conch blowers, sparks of light."
+ },
+ "tiles": {
+  "ayodhya": "Riverside city at golden sunrise, carved sandstone palaces and ghats, saffron banners, wooden boats and marigolds on the water, men in white dhotis and women in saris with flower garlands, brass oil lamps",
+  "swayamvara": "Royal assembly hall with carved sandstone pillars and painted ceiling, marigold garlands, sunbeams, seated kings in silk robes and gold crowns, bearded sages",
+  "boons": "Dim ancient royal bedchamber at night, brass oil lamps, stone walls, latticed windows with blue moonlight, silk curtains, carved wooden bed, pearls and gold jewellery on a stone floor",
+  "exile": "Wide stone street in pale dusty morning light, carved stone houses with balconies, grieving townspeople in white and ochre cloth, flower petals on the paving",
+  "ganga": "Sandy bank of a wide misty river at pink dawn, old fig trees with hanging roots, thatched huts, carved wooden boat, people in simple bark-cloth",
+  "chitrakoot": "Green forest clearing with thatched leaf hut, flowering trees, mountain stream and waterfall, courtiers and elephants, soft light",
+  "goldendeer": "Sunlit enchanted forest beside a river, bamboo and leaf hut, wildflowers, ferns, sunbeams, glowing golden spotted deer",
+  "jatayu": "Rocky hilltop above endless forest under a stormy orange sunset sky, giant feathers on rocks, wind-bent trees",
+  "kishkindha": "Gigantic rounded granite boulders, still lotus lake, palm trees, egrets, warm afternoon light",
+  "leap": "High seaside cliff at blazing sunset, ocean waves on rocks, towering glowing clouds, monkey warriors cheering",
+  "ashoka": "Moonlit palace garden at night, trees with red-orange blossoms, lotus pond, fireflies, lamplit golden palaces",
+  "setu": "Tropical seashore with a colossal causeway of boulders in turquoise surf, monkey warriors carrying rocks, palm trees, big clouds",
+  "battle": "Ancient battlefield before burning golden walls, dark red smoky sky, monkey warriors and armoured soldiers with spears, dust and embers",
+  "return": "Riverside sandstone city at deep blue night lit by thousands of small clay oil lamps, crowds in silk saris and white dhotis holding lamps, floating lamps on dark water"
  }
 }

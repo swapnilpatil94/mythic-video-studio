@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Render one 360 scene on a plain CPU with open, Apache-2.0 FLUX.2 [klein] 4B weights.
+# "--setup-only" just fetches the model and builds the engine.
 # usage: panorama/render.sh <scene-id> <seed> <out.png> [width] [height]
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-id=$1 seed=$2 out=$3 W=${4:-1536} H=${5:-768}
+id=$1 seed=${2:-1} out=${3:-out.png} W=${4:-1536} H=${5:-768}
 work=${PANO_CACHE:-$here/.cache}; mkdir -p "$work"
 repo=ai/flux.2-klein
 pull() { # digest file
@@ -22,6 +23,7 @@ if [ ! -x "$cli" ]; then
   cmake -S "$src" -B "$src/build" -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON
   cmake --build "$src/build" -j"$(nproc)" --target sd-cli
 fi
+[ "$id" = --setup-only ] && exit 0
 prompt=$(jq -er --arg id "$id" '.style_prefix+" "+.scenes[$id]+" "+.style_suffix' "$here/prompts.json")
 # --circularx makes the left and right edges join, so the sphere has no seam.
 "$cli" --diffusion-model "$work/klein.gguf" --vae "$work/vae.safetensors" --llm "$work/llm.gguf" \
