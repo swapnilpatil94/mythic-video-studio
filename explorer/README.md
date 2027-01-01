@@ -1,19 +1,20 @@
-# KATHAAYA — Ayodhya 360°
+# KATHAAYA: stand inside the Ramayana
 
-A full-screen 360° story exploration prototype for the Ramayana's Ayodhya Kanda.
+Fourteen places in 360 degrees, from Ayodhya to Lanka and home again, narrated in Hindi and English. Static files, no build step, no outside requests. Cloudflare Pages publishes this folder from `main`.
 
-## Run locally
+Run it: `python3 -m http.server 8080` in this folder. Check it: `node qa-check.mjs`.
 
-Serve this directory with any static HTTP server, e.g. `python3 -m http.server 8080`, then open `http://localhost:8080`.
+| File | What it holds |
+| --- | --- |
+| `journey.json` | The story: narration, source in Valmiki, how tellings differ, a question to think about. `[English, Hindi]` pairs |
+| `looks.json` | For each place: camera move per beat, tap-to-learn notes, moving water `[centre, half width, top, bottom]` in degrees, lamp flicker, floating particles, sounds |
+| `engine.js` | The 360 viewer (WebGL) and the particles |
+| `sound.js` | River, wind, birds, fire, tanpura and more, synthesised in the browser |
+| `app.js` | Narration, guided camera, controls, languages, sharing |
+| `scenes/` | `<id>.webp` 4096 wide, `-m` 2048, `-s` 1024 for a fast first view, `-t` thumbnail |
+| `audio/` | Narration and `timing.json` |
+| `sw.js`, `manifest.webmanifest` | Offline use and installing as an app |
 
-## Experience
-- Equirectangular 360 panorama powered by Pannellum 2.5.6.
-- Drag/touch look-around, pinch/scroll zoom, compass controls and fullscreen.
-- Four scene hotspots, place selector, seven-chapter navigation and chapter reader.
-- Reading progress stored locally in the browser.
-- Responsive mobile layout.
+Changing any narration text means re-recording it; changing a picture usually means new camera moves and notes. Both are described in `../panorama/README.md`.
 
-## Editorial and visual note
-The included panoramic SVG is an original stylised artistic reconstruction, not a photograph, historical reconstruction, or archaeological claim about Ayodhya. Chapter text is an original concise retelling inspired by the Ayodhya Kanda. Variations exist across Ramayana traditions.
-
-Pannellum and fonts are loaded from public CDNs; the panorama and application code are local.
+**Honesty.** The pictures are AI artworks, not records of real places. The voices are synthetic. The retelling is original, follows Valmiki, and says where later traditions differ. Sarga numbers follow the common southern text.

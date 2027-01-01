@@ -1,8 +1,6 @@
-detail-b
-swayamvara
-exile
-chitrakoot
-jatayu
-kishkindha
+detail-c
+leap
+battle
+return
 ashoka
 setu

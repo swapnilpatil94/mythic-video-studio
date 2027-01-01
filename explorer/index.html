@@ -1,14 +1,58 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#140e09"><title>KATHAAYA — Enter Ayodhya</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css"><link rel="stylesheet" href="./styles.css"></head>
-<body><main class="experience"><div id="panorama" aria-label="Interactive 360 degree artistic panorama of ancient Ayodhya"></div><div class="veil"></div>
-<header><a class="brand" href="#"><span class="seal">क</span><span><b>KATHAAYA</b><small>प्राचीन कथाएँ · A WORLD OF STORIES</small></span></a><div class="epic">RAMAYANA <small>THE AYODHYA EXPEDITION</small></div><nav><button id="mapToggle">⌖ <small>PLACES</small></button><button id="chaptersToggle">▤ <small>CHAPTERS</small></button><button id="fullscreen">⛶ <small>FULL</small></button></nav></header>
-<div class="scene-tag"><i></i> AYODHYA · THE ROYAL CITY <span>/</span> AN ARTISTIC RECONSTRUCTION</div>
-<div class="hotspots"><button class="hotspot court" data-chapter="0"><b>♛</b><span>Royal Court</span></button><button class="hotspot palace" data-chapter="1"><b>♙</b><span>Queen's Chambers</span></button><button class="hotspot river" data-chapter="2"><b>≈</b><span>Sarayu River</span></button><button class="hotspot gate" data-chapter="6"><b>➜</b><span>Forest Road</span></button></div>
-<aside class="story"><div class="story-top"><span id="chapterNo">CHAPTER 01 / 07</span><button id="hideStory" aria-label="Hide story">×</button></div><p class="eyebrow">AYODHYA KANDA</p><h1 id="title">A Kingdom<br><em>in Harmony</em></h1><p id="summary"></p><div class="rule"></div><div class="story-nav"><button id="prev">← PREVIOUS</button><span id="count">01 — 07</span><button id="next">NEXT →</button></div><button class="read" id="read">READ THIS CHAPTER <span>↗</span></button></aside>
-<div class="compass"><button id="up">▲</button><button id="left">◀</button><span>360°</span><button id="right">▶</button><button id="down">▼</button></div><div class="drag">DRAG TO LOOK AROUND · PINCH TO ZOOM</div>
-<div class="journey"><div class="journey-top"><b>YOUR JOURNEY</b><span id="journeyCount">1 / 7</span></div><div id="dots"></div><small id="place">A city of dharma, a kingdom of compassion</small></div>
-<section class="drawer" id="places" hidden><div class="drawer-head">EXPLORE AYODHYA <button data-close="places">×</button></div><p>Choose a place in the journey.</p><div id="placeItems"></div></section>
-<section class="drawer chapters" id="chapters" hidden><div class="drawer-head">THE AYODHYA KANDA <button data-close="chapters">×</button></div><div id="chapterItems"></div></section>
-<section class="reader" id="reader" hidden><article><button id="closeReader">×</button><p class="eyebrow">KATHAAYA · ORIGINAL RETELLING</p><h2 id="readerTitle"></h2><div id="readerBody"></div></article></section>
-<footer>AN ARTISTIC INTERPRETATION · NOT AN ARCHAEOLOGICAL RECONSTRUCTION</footer></main>
-<script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script><script src="./app.js"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KATHAAYA: Stand inside the Ramayana</title>
+<meta name="description" content="Stand inside the Ramayana in 360 degrees. Fourteen places from Ayodhya to Lanka and home again, narrated in Hindi and English.">
+<meta name="theme-color" content="#0d0b12">
+<link rel="canonical" href="https://kathaaya.pages.dev/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://kathaaya.pages.dev/">
+<meta property="og:title" content="KATHAAYA: Stand inside the Ramayana"><meta property="og:description" content="Fourteen places in 360 degrees, narrated in Hindi and English.">
+<meta property="og:image" content="https://kathaaya.pages.dev/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="fonts/tiro-devanagari-hindi-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="arriving">
+<canvas id="view" tabindex="0" aria-label="360 degree view. Drag, or use the arrow keys, to look around."></canvas>
+<canvas id="air" aria-hidden="true"></canvas>
+<div id="pins"></div>
+<div class="shade" aria-hidden="true"></div>
+
+<header>
+  <button id="where" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span><strong id="title"></strong><small id="place"></small></span></button>
+  <div class="tools">
+    <button id="lang" aria-label="Change language"></button>
+    <button id="gyro" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="5" width="8" height="14" rx="1.5"/><path d="M4 9c-1.500 2-1.500 4 0 6M20 9c1.500 2 1.500 4 0 6"/></svg></button>
+    <button id="mute" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="wave" d="M15.500 9c1.300 1.700 1.300 4.300 0 6M18.500 6.500c2.700 3.300 2.700 7.700 0 11"/><path class="cut" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+    <button id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v7.500h14V12"/></svg></button>
+  </div>
+</header>
+
+<section id="intro">
+  <p class="mark">KATHAAYA</p>
+  <h1><span lang="hi">रामायण के भीतर खड़े हो जाइए</span><span lang="en">Stand inside the Ramayana</span></h1>
+  <div class="enter"><button data-enter="hi" lang="hi">हिन्दी में सुनें</button><button data-enter="en" lang="en">Listen in English</button></div>
+  <p class="tip"><span lang="hi">हेडफ़ोन लगाइए</span><span lang="en">Best with headphones</span></p>
+</section>
+
+<footer>
+  <p id="caption" aria-live="polite"></p>
+  <div class="bar">
+    <button id="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5.500v13l10.500-6.500z"/><path class="hold" d="M8 5.500v13M16 5.500v13"/></svg></button>
+    <div id="line" aria-hidden="true"></div>
+    <button id="read"></button>
+    <button id="next"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</footer>
+
+<dialog id="note"><form method="dialog"><button class="x" aria-label="Close">×</button></form><h2></h2><p></p></dialog>
+<dialog id="journey"><form method="dialog"><button class="x" aria-label="Close">×</button></form><h2></h2><p class="sub"></p><div id="list"></div><p class="about"></p></dialog>
+<dialog id="book"><form method="dialog"><button class="x" aria-label="Close">×</button></form><p class="src"></p><h2></h2><div id="text"></div></dialog>
+<div id="toast" role="status"></div>
+<noscript>KATHAAYA needs JavaScript to open its 360 degree worlds.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
