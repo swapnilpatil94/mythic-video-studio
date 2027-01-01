@@ -17,8 +17,16 @@ Open http://localhost:8080.
 - Original procedural 3D river city, palace, ghats, trees, dusk lighting and story markers.
 - Full-orbit camera controls, touch drag, zoom, auto-rotation and fullscreen.
 - Seven story chapters: the planned coronation, Manthara's counsel, Kaikeyi's boons, Rama's acceptance, Sita's choice, Lakshmana's vow and the departure from Ayodhya.
-- Story modal, sequential chapter progression, discovery state and keyboard dismissal. The first expedition concludes at the threshold of the forest; it does not claim to cover the entire Ramayana.
+- Story modal with previous/next chapter navigation, keyboard arrows, Escape dismissal and focus containment.
+- Discovery progress is restored between visits using browser local storage; users can reset their expedition.
+- The first expedition concludes at the threshold of the forest; it is the Ayodhya Kanda opening journey, not the entire Ramayana.
 - Responsive layout, reduced-motion support, WebGL failure messaging and capped device pixel ratio.
+
+## Product behaviour
+
+- No account or backend is required. Discovery state is stored locally in the visitor browser.
+- The seven chapters can be opened from the story list or by selecting a 3D marker.
+- Progress is private to the current browser and is not synchronised across devices.
 
 ## Technology
 
