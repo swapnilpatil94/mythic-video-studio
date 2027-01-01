@@ -24,6 +24,8 @@ function saveProgress() {
 let activeStory = "court";
 let renderer, scene, camera, controls, raycaster, pointer, animationFrame;
 let markerMeshes = [];
+let riverRipples = [];
+let floatingDiyas = [];
 let rotating = true;
 let rotationBeforeModal = true;
 let resizeObserver;
@@ -86,6 +88,20 @@ function createMarker(parent, id, x, y, z) {
   markerMeshes.push(group);
   return group;
 }
+function createFloatingDiya(parent, x, z, phase = 0) {
+  const diya = new THREE.Group();
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(.2, .28, .13, 12), material("#9b6942", .55, .08));
+  bowl.position.y = .08;
+  const flame = new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 8), new THREE.MeshBasicMaterial({ color: "#ffc16e" }));
+  flame.position.y = .22;
+  flame.scale.set(.72, 1.6, .72);
+  diya.add(bowl, flame);
+  diya.position.set(x, .16, z);
+  diya.userData.phase = phase;
+  diya.userData.flame = flame;
+  parent.add(diya);
+  floatingDiyas.push(diya);
+}
 function createWorld() {
   scene = new THREE.Scene();
   scene.background = new THREE.Color("#1d252b");
@@ -113,7 +129,11 @@ function createWorld() {
   controls.maxDistance = 95;
   controls.maxPolarAngle = Math.PI * .49;
   controls.minPolarAngle = .22;
-  controls.autoRotate = true;
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  controls.autoRotate = !reducedMotion;
+  rotating = !reducedMotion;
+  $("autoRotate").classList.toggle("selected", rotating);
+  $("autoRotate").setAttribute("aria-pressed", String(rotating));
   controls.autoRotateSpeed = .28;
   controls.enablePan = true;
 
@@ -144,7 +164,11 @@ function createWorld() {
     ripple.position.set((i - 2) * 17, .12, -53 + (i % 2) * 8);
     ripple.scale.set(1.5, .55, 1);
     world.add(ripple);
+    ripple.userData.phase = i * .8;
+    riverRipples.push(ripple);
   }
+
+  for (let i = 0; i < 9; i++) createFloatingDiya(world, -37 + i * 9, -55 + (i % 3) * 5, i * .7);
 
   // Broad ghats descend toward the river.
   for (let i = 0; i < 8; i++) {
@@ -270,9 +294,25 @@ function resizeWorld() {
 }
 function animate() {
   animationFrame = requestAnimationFrame(animate);
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   markerMeshes.forEach((marker, i) => {
-    marker.position.y = marker.userData.baseY + Math.sin(performance.now() * .0017 + i * 2) * .32;
-    marker.rotation.y += .003;
+    if (!reducedMotion) marker.position.y = marker.userData.baseY + Math.sin(performance.now() * .0017 + i * 2) * .32;
+    marker.rotation.y += reducedMotion ? 0 : .003;
+  });
+  riverRipples.forEach((ripple, i) => {
+    if (!reducedMotion) {
+      const pulse = 1 + Math.sin(performance.now() * .00055 + ripple.userData.phase) * .08;
+      ripple.scale.x = 1.5 * pulse;
+      ripple.scale.y = .55 * pulse;
+      ripple.material.opacity = .09 + (Math.sin(performance.now() * .00055 + i) + 1) * .035;
+    }
+  });
+  floatingDiyas.forEach(diya => {
+    if (!reducedMotion) {
+      const t = performance.now() * .001 + diya.userData.phase;
+      diya.position.y = .16 + Math.sin(t * .8) * .055;
+      diya.userData.flame.scale.y = 1.5 + Math.sin(t * 4) * .22;
+    }
   });
   controls.update();
   renderer.render(scene, camera);
