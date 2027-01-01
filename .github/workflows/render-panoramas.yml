@@ -1,0 +1,58 @@
+name: Render 360 panoramas
+# Renders every scene listed in panorama/queue.txt in parallel and puts the raw
+# images on the branch render/panoramas. Runs only when the queue file changes.
+on:
+  push:
+    branches: ["feat/kathaaya-immersive-ramayana"]
+    paths: ["panorama/queue.txt"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.q.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: q
+        run: echo "matrix=$(grep -vE '^\s*(#|$)' panorama/queue.txt | jq -Rsc 'split("\n")|map(select(length>0)|split(" ")|{id:.[0],seed:.[1]})')" >> "$GITHUB_OUTPUT"
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        scene: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render
+        env:
+          PANO_CACHE: /tmp/pano
+          ID: ${{ matrix.scene.id }}
+          SEED: ${{ matrix.scene.seed }}
+        run: mkdir -p out && panorama/render.sh "$ID" "$SEED" "out/$ID-$SEED.png"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pano-${{ matrix.scene.id }}-${{ matrix.scene.seed }}
+          path: out/*.png
+  collect:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: raw
+          merge-multiple: true
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan render/panoramas
+          git rm -rfq --cached .
+          git add -f raw && git commit -qm "Raw panorama renders"
+          git push -f origin render/panoramas

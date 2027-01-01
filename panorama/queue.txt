@@ -1,0 +1,15 @@
+# One scene per line: id seed
+ayodhya 11
+swayamvara 11
+boons 11
+exile 11
+ganga 11
+chitrakoot 11
+goldendeer 11
+jatayu 11
+kishkindha 11
+leap 11
+ashoka 11
+setu 11
+battle 11
+return 11
