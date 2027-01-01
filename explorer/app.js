@@ -8,7 +8,19 @@ const stories = {
   departure:{title:"The city watches them leave",kicker:"RAMAYANA · AYODHYA KANDA · CHAPTER 07",excerpt:"Rama, Sita and Lakshmana leave Ayodhya as the city grieves.",paragraphs:["The people of Ayodhya cannot easily accept the departure of the prince they expected to see crowned. Their grief follows the departing trio beyond the familiar streets and towards the forest road.","A coronation has become a farewell. The city remains behind as the next movement of the Ramayana begins: the years of forest life and events far from the palace.","This first KATHAAYA world ends at the threshold of the forest. The wider Ramayana will be developed in later worlds, not compressed into this opening expedition."],focus:[20,5.5,0]}
 };
 const storyOrder = ["court","counsel","promise","acceptance","sita","lakshmana","departure"];
+const STORAGE_KEY = "kathaaya:ramayana:ayodhya:v1";
 const discovered = new Set();
+function loadProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    if (Array.isArray(saved.discovered)) saved.discovered.filter(id => storyOrder.includes(id)).forEach(id => discovered.add(id));
+    if (saved.activeStory && stories[saved.activeStory]) activeStory = saved.activeStory;
+  } catch (error) { console.warn("KATHAAYA progress could not be restored:", error); }
+}
+function saveProgress() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ discovered: [...discovered], activeStory, updatedAt: new Date().toISOString() })); }
+  catch (error) { console.warn("KATHAAYA progress could not be saved:", error); }
+}
 let activeStory = "court";
 let renderer, scene, camera, controls, raycaster, pointer, animationFrame;
 let markerMeshes = [];
@@ -294,7 +306,12 @@ function openStory(id) {
   rotating = false;
   $("autoRotate").classList.remove("selected");
   $("autoRotate").setAttribute("aria-pressed", "false");
-  setFocus(id);
+  if (controls) setFocus(id);
+  const chapterIndex = storyOrder.indexOf(id);
+  $("modalProgress").textContent = "CHAPTER " + String(chapterIndex + 1).padStart(2, "0") + " OF " + String(storyOrder.length).padStart(2, "0") + " · ORIGINAL RETELLING";
+  $("previousScene").disabled = chapterIndex === 0;
+  $("nextScene").textContent = chapterIndex === storyOrder.length - 1 ? "Finish expedition ✓" : "Continue journey →";
+  saveProgress();
   $("closeModal").focus();
 }
 function closeStory() {
@@ -302,15 +319,18 @@ function closeStory() {
   $("storyModal").setAttribute("aria-hidden", "true");
   document.body.style.overflow = "";
   $("readStory").focus();
+  if (controls) controls.autoRotate = rotating;
 }
 function updateDiscoveries() {
   $("discoveryCount").textContent = discovered.size;
   $("chapterCount").textContent = String(discovered.size).padStart(2, "0") + " / " + String(storyOrder.length).padStart(2, "0") + " FOUND";
   $("progressFill").style.width = (discovered.size / storyOrder.length * 100) + "%";
+  $("progressFill").setAttribute("aria-valuenow", String(discovered.size));
   document.querySelectorAll("[data-hotspot]").forEach(button => {
     const found = discovered.has(button.dataset.hotspot);
     button.classList.toggle("found", found);
     button.querySelector(".discovery-state").textContent = found ? "✓" : "○";
+    button.setAttribute("aria-current", found && button.dataset.hotspot === activeStory ? "step" : "false");
   });
 }
 function scrollToExplorer() {
@@ -334,10 +354,22 @@ $("returnToExplorer").addEventListener("click", scrollToExplorer);
 $("readStory").addEventListener("click", () => openStory(activeStory));
 $("closeModal").addEventListener("click", closeStory);
 document.querySelector("[data-close-modal]").addEventListener("click", closeStory);
-$("nextScene").addEventListener("click", () => {
-  const next = storyOrder.indexOf(activeStory) + 1;
-  if (next < storyOrder.length) openStory(storyOrder[next]);
-  else closeStory();
+function moveStory(direction) {
+  const next = storyOrder.indexOf(activeStory) + direction;
+  if (next >= 0 && next < storyOrder.length) openStory(storyOrder[next]);
+  else if (direction > 0) closeStory();
+}
+$("previousScene").addEventListener("click", () => moveStory(-1));
+$("nextScene").addEventListener("click", () => moveStory(1));
+$("resetProgress").addEventListener("click", () => {
+  if (!window.confirm("Reset all seven discoveries and start the Ayodhya expedition again?")) return;
+  discovered.clear();
+  activeStory = storyOrder[0];
+  saveProgress();
+  updateDiscoveries();
+  $("storyExcerpt").textContent = stories[activeStory].excerpt;
+  $("panelTitle").textContent = stories[activeStory].title;
+  $("panelLead").textContent = stories[activeStory].excerpt;
 });
 document.querySelectorAll("[data-hotspot]").forEach(button => button.addEventListener("click", () => openStory(button.dataset.hotspot)));
 $("zoomIn").addEventListener("click", () => controls?.dollyIn(1.18));
@@ -345,12 +377,25 @@ $("zoomOut").addEventListener("click", () => controls?.dollyOut(1.18));
 $("autoRotate").addEventListener("click", setRotation);
 $("fullscreen").addEventListener("click", toggleFullscreen);
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && $("storyModal").classList.contains("open")) closeStory();
+  if (!$("storyModal").classList.contains("open")) return;
+  if (event.key === "Escape") closeStory();
+  if (event.key === "ArrowRight" && !event.altKey && !event.ctrlKey && !event.metaKey) moveStory(1);
+  if (event.key === "ArrowLeft" && !event.altKey && !event.ctrlKey && !event.metaKey) moveStory(-1);
+  if (event.key === "Tab") {
+    const focusable = [...$("storyModal").querySelectorAll("button:not([disabled])")];
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  }
 });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && controls) controls.autoRotate = false;
   else if (!document.hidden && controls) controls.autoRotate = rotating;
 });
+
+loadProgress();
+updateDiscoveries();
+if (stories[activeStory]) { $("storyExcerpt").textContent = stories[activeStory].excerpt; $("panelTitle").textContent = stories[activeStory].title; $("panelLead").textContent = stories[activeStory].excerpt; }
 
 try {
   if (!window.THREE || !THREE.OrbitControls) throw new Error("3D engine unavailable");
