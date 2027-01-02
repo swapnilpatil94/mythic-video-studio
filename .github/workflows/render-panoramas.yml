@@ -46,6 +46,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+      # keep what earlier runs put on the branch, so two runs at once cannot erase each other
+      - run: git fetch origin render/panoramas && git archive FETCH_HEAD raw | tar x || true
       - uses: actions/download-artifact@v4
         with:
           path: raw
