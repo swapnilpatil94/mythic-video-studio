@@ -1,5 +1,6 @@
 import { Panorama, Air, wrap } from "./engine.js";
 import { Ambience } from "./sound.js";
+import { plan, where, clock, tell } from "./live.js";
 const $ = id => document.getElementById(id), body = document.body;
 const json = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 const KEY = "kathaaya-ramayana", save = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
@@ -7,8 +8,8 @@ save.seen ||= []; save.pins ||= [];
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { } };
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const UI = {
-  en: { next: "Next", again: "Begin again", read: "Read", play: "Play the story", pause: "Pause", prev: "Previous place", mute: "Sound", share: "Share this place", gyro: "Look around by moving your phone", journey: "The Ramayana", sub: n => `${n} of ${scenes.length} places visited`, differs: "What the tellings say", reflect: "To think about", look: "Drag to look around", copied: "Link copied", fail: "This place could not load. Check your connection and try again.", src: s => `Valmiki Ramayana ${s}`, map: "Map of the journey", verse: "In Valmiki's words", path: "Rama's path", leapt: "Hanuman's leap", flew: "The flight home", mapnote: "Places follow living tradition. Valmiki names them but gives no map. Heights: Mapzen and SRTM. Coast and rivers: Natural Earth.", sarga: "Source: the Valmiki Ramayana in Sanskrit. The story was checked against the open IIT Kanpur text and M. N. Dutt's English translation (1891 to 1894), and the verse numbers follow IIT Kanpur. Other editions, such as Gita Press, number some chapters of the Yuddha Kanda two or three lower.", about: "The scenes are AI artworks made for KATHAAYA, an imagined world and not a record of how these places looked. The narration is a computer voice. The retelling is original and follows Valmiki, noting where beloved later traditions differ.", drive: "Move your phone to look around", home: "You have walked from Ayodhya to Lanka, and home again." },
-  hi: { next: "आगे", again: "फिर से आरंभ", read: "पढ़ें", play: "कथा सुनें", pause: "रोकें", prev: "पिछला स्थान", mute: "ध्वनि", share: "यह स्थान साझा करें", gyro: "फ़ोन घुमाकर देखें", journey: "रामायण", sub: n => `${scenes.length} में से ${n} स्थान देखे`, differs: "कथाएँ क्या कहती हैं", reflect: "सोचिए", look: "देखने के लिए घुमाइए", copied: "लिंक कॉपी हो गया", fail: "यह स्थान खुल नहीं सका। इंटरनेट जाँचकर फिर प्रयास करें।", src: s => `वाल्मीकि रामायण ${s}`, map: "यात्रा का मानचित्र", verse: "वाल्मीकि के शब्दों में", path: "राम का मार्ग", leapt: "हनुमान की छलाँग", flew: "घर की उड़ान", mapnote: "स्थान जीवित परंपरा के अनुसार हैं। वाल्मीकि इनके नाम देते हैं, मानचित्र नहीं। ऊँचाई: Mapzen और SRTM। तट और नदियाँ: Natural Earth।", sarga: "स्रोत: संस्कृत वाल्मीकि रामायण। कथा को IIT कानपुर के खुले पाठ और एम. एन. दत्त के अंग्रेज़ी अनुवाद (1891 से 1894) से मिलाया गया है, और श्लोक संख्या IIT कानपुर के अनुसार है। गीता प्रेस जैसे संस्करणों में युद्धकाण्ड के कुछ सर्गों की संख्या दो-तीन कम है।", about: "ये दृश्य KATHAAYA के लिए बनी AI कलाकृतियाँ हैं: एक कल्पित संसार, इन स्थानों का ऐतिहासिक प्रमाण नहीं। कथावाचक की आवाज़ कंप्यूटर की है। कथा मौलिक है और वाल्मीकि का अनुसरण करती है, और बताती है कि बाद की प्रिय परंपराएँ कहाँ अलग हैं।", drive: "देखने के लिए फ़ोन घुमाइए", home: "आप अयोध्या से लंका गए, और घर लौट आए।" }
+  en: { live: "Live Ramlila", now: s => `Now: ${s}. Watch with everyone`, soon: t => `Next telling begins in ${t}`, begins: t => `The Ramlila begins in ${t}`, people: n => n > 1 ? `${n} have joined` : "", lamps: n => n === 1 ? "1 lamp lit" : n ? `${n} lamps lit` : "", lamp: "Light a lamp", lit: "Your lamp is lit", leave: "Leave", shareLive: "Watch the Ramlila with me, live", next: "Next", again: "Begin again", read: "Read", play: "Play the story", pause: "Pause", prev: "Previous place", mute: "Sound", share: "Share this place", gyro: "Look around by moving your phone", journey: "The Ramayana", sub: n => `${n} of ${scenes.length} places visited`, differs: "What the tellings say", reflect: "To think about", look: "Drag to look around", copied: "Link copied", fail: "This place could not load. Check your connection and try again.", src: s => `Valmiki Ramayana ${s}`, map: "Map of the journey", verse: "In Valmiki's words", path: "Rama's path", leapt: "Hanuman's leap", flew: "The flight home", mapnote: "Places follow living tradition. Valmiki names them but gives no map. Heights: Mapzen and SRTM. Coast and rivers: Natural Earth.", sarga: "Source: the Valmiki Ramayana in Sanskrit. The story was checked against the open IIT Kanpur text and M. N. Dutt's English translation (1891 to 1894), and the verse numbers follow IIT Kanpur. Other editions, such as Gita Press, number some chapters of the Yuddha Kanda two or three lower.", about: "The scenes are AI artworks made for KATHAAYA, an imagined world and not a record of how these places looked. The narration is a computer voice. The retelling is original and follows Valmiki, noting where beloved later traditions differ.", drive: "Move your phone to look around", home: "You have walked from Ayodhya to Lanka, and home again." },
+  hi: { live: "लाइव रामलीला", now: s => `अभी: ${s}। सबके साथ देखें`, soon: t => `अगली कथा ${t} में`, begins: t => `रामलीला ${t} में आरंभ`, people: n => n > 1 ? `${n} लोग जुड़े` : "", lamps: n => n === 1 ? "1 दीया जला" : n ? `${n} दीये जले` : "", lamp: "दीया जलाएँ", lit: "आपका दीया जल रहा है", leave: "बाहर जाएँ", shareLive: "मेरे साथ लाइव रामलीला देखिए", next: "आगे", again: "फिर से आरंभ", read: "पढ़ें", play: "कथा सुनें", pause: "रोकें", prev: "पिछला स्थान", mute: "ध्वनि", share: "यह स्थान साझा करें", gyro: "फ़ोन घुमाकर देखें", journey: "रामायण", sub: n => `${scenes.length} में से ${n} स्थान देखे`, differs: "कथाएँ क्या कहती हैं", reflect: "सोचिए", look: "देखने के लिए घुमाइए", copied: "लिंक कॉपी हो गया", fail: "यह स्थान खुल नहीं सका। इंटरनेट जाँचकर फिर प्रयास करें।", src: s => `वाल्मीकि रामायण ${s}`, map: "यात्रा का मानचित्र", verse: "वाल्मीकि के शब्दों में", path: "राम का मार्ग", leapt: "हनुमान की छलाँग", flew: "घर की उड़ान", mapnote: "स्थान जीवित परंपरा के अनुसार हैं। वाल्मीकि इनके नाम देते हैं, मानचित्र नहीं। ऊँचाई: Mapzen और SRTM। तट और नदियाँ: Natural Earth।", sarga: "स्रोत: संस्कृत वाल्मीकि रामायण। कथा को IIT कानपुर के खुले पाठ और एम. एन. दत्त के अंग्रेज़ी अनुवाद (1891 से 1894) से मिलाया गया है, और श्लोक संख्या IIT कानपुर के अनुसार है। गीता प्रेस जैसे संस्करणों में युद्धकाण्ड के कुछ सर्गों की संख्या दो-तीन कम है।", about: "ये दृश्य KATHAAYA के लिए बनी AI कलाकृतियाँ हैं: एक कल्पित संसार, इन स्थानों का ऐतिहासिक प्रमाण नहीं। कथावाचक की आवाज़ कंप्यूटर की है। कथा मौलिक है और वाल्मीकि का अनुसरण करती है, और बताती है कि बाद की प्रिय परंपराएँ कहाँ अलग हैं।", drive: "देखने के लिए फ़ोन घुमाइए", home: "आप अयोध्या से लंका गए, और घर लौट आए।" }
 };
 const q = new URLSearchParams(location.search);
 let lang = ["hi", "en"].includes(q.get("lang")) ? q.get("lang") : save.lang || (navigator.language?.startsWith("hi") ? "hi" : "en");
@@ -33,7 +34,7 @@ const depth = i => `scenes/${scenes[i].id}-d.webp`;
 const large = i => `scenes/${scenes[i].id}${pano.max >= 4096 ? "" : "-m"}.webp`;
 
 async function visit(i, { talk = true, push = true } = {}) {
-  const mine = ++turn; i = (i + scenes.length) % scenes.length; const s = scenes[i], k = looks[s.id];
+  if (live && push) endLive(); const mine = ++turn; i = (i + scenes.length) % scenes.length; const s = scenes[i], k = looks[s.id];
   voice.pause(); calm(); body.classList.remove("told", "playing"); setCaption("");
   let img, sharp = false;
   const big = bitmap(large(i)), deep = Promise.race([bitmap(depth(i)).catch(() => null), new Promise(r => setTimeout(r, 2500))]);
@@ -54,7 +55,7 @@ async function visit(i, { talk = true, push = true } = {}) {
   air.set(still.matches ? [] : k.air); sound.scene(k.sound); save.at = s.id; store(); labels(); pins();
   if (push) history.replaceState(null, "", `?s=${s.id}&lang=${lang}`);
   if (!sharp) big.then(x => { if (mine === turn) pano.fill(pano.cur, x); }).catch(() => { });
-  if (entered) { load(0); if (talk) play(); setTimeout(() => { if (mine === turn) $("card").classList.remove("on"); }, 2300); }
+  if (entered && live) hush(); else if (entered) { load(0); if (talk) play(); } if (entered) { setTimeout(() => { if (mine === turn) $("card").classList.remove("on"); }, 2300); }
   if (i + 1 < scenes.length) setTimeout(() => { if (mine === turn) bitmap(small(i + 1)).catch(() => { }); }, 2500);
 }
 
@@ -62,7 +63,7 @@ async function visit(i, { talk = true, push = true } = {}) {
 function title(i) { const s = scenes[i], l = L(); $("card").replaceChildren(...[["small", s.kanda[l]], ["strong", s.title[l]], ["span", s.place[l]]].map(([t, x]) => { const e = document.createElement(t); e.textContent = x; return e; })); $("card").classList.add("on"); }
 let onward = 0, stir = 0;
 function calm() { clearTimeout(onward); onward = 0; $("next").classList.remove("onward"); }
-function goOn() { if (at === scenes.length - 1 || still.matches) return; calm(); $("next").classList.add("onward"); onward = setTimeout(() => { calm(); if (!document.hidden && !document.querySelector("dialog[open]")) visit(at + 1); }, 8000); }
+function goOn() { if (live || at === scenes.length - 1 || still.matches) return; calm(); $("next").classList.add("onward"); onward = setTimeout(() => { calm(); if (!document.hidden && !document.querySelector("dialog[open]")) visit(at + 1); }, 8000); }
 for (const e of ["pointerdown", "pointermove", "keydown", "wheel"]) addEventListener(e, () => { stir = performance.now(); if (e !== "pointermove" && onward) calm(); }, { passive: true });
 
 /* the camera: every line of the story is one shot. Push in, slide across, rise, or push close */
@@ -116,7 +117,7 @@ function pins() {
   });
 }
 function openBook() {
-  const s = scenes[at], l = L(), box = $("text"); voice.pause(); $("book").querySelector(".src").textContent = `${s.kanda[l]} · ${T("src")(s.sarga)}`; $("book").querySelector("h2").textContent = s.title[l]; box.replaceChildren();
+  const s = scenes[at], l = L(), box = $("text"); if (!live) voice.pause(); $("book").querySelector(".src").textContent = `${s.kanda[l]} · ${T("src")(s.sarga)}`; $("book").querySelector("h2").textContent = s.title[l]; box.replaceChildren();
   const add = (tag, text) => { const e = document.createElement(tag); e.textContent = text; box.append(e); };
   s.beats.forEach(b => add("p", b[l])); add("h3", T("verse")); add("blockquote", s.verse.sa.replace("। ", "।\n")); box.lastChild.lang = "sa"; add("p", `${s.verse.means[l]} (${s.verse.ref})`); add("h3", T("differs")); add("p", s.differs[l]); add("h3", T("reflect")); add("p", s.reflect[l]); $("book").showModal(); $("book").scrollTop = 0;
 }
@@ -150,7 +151,35 @@ function pick(i) {
   const p = chart.spots[i], l = L(); document.querySelectorAll(".spot").forEach((b, n) => b.setAttribute("aria-pressed", n === i)); const h = document.createElement("h3"), n = document.createElement("p"), g = document.createElement("div"); h.textContent = p.t[l]; n.textContent = p.now[l]; g.className = "cards"; g.append(...p.scenes.map(id => card(scenes.findIndex(s => s.id === id)))); $("here").replaceChildren(h, n, g);
 }
 let toastT; function toast(m) { $("toast").textContent = m; $("toast").classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => $("toast").classList.remove("on"), 2800); }
-function setLang(x) { if (x === lang) return; lang = save.lang = x; store(); labels(); pins(); captionFor = "-"; if (entered) { const was = !voice.paused, b = Math.max(0, beat); load(timing[scenes[at].id][lang][b][0] - .2); beat = -1; if (was) play(); else if (!voice.ended) setCaption(scenes[at].beats[b][L()]); } history.replaceState(null, "", `?s=${scenes[at].id}&lang=${lang}`); }
+function setLang(x) { if (x === lang) return; lang = save.lang = x; store(); labels(); pins(); captionFor = "-"; if (live) { hush(); cue = ""; together(); } else if (entered) { const was = !voice.paused, b = Math.max(0, beat); load(timing[scenes[at].id][lang][b][0] - .2); beat = -1; if (was) play(); else if (!voice.ended) setCaption(scenes[at].beats[b][L()]); } history.replaceState(null, "", `?s=${scenes[at].id}&lang=${lang}`); }
+
+/* the live Ramlila: everyone in the world sees the same moment. live.js holds the clock */
+let live = false, slots = [], cue = "", telling = 0, moving = false, seenLamps = 0, pulse = 0, heard = { joined: 0, lamps: 0 };
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+function crowd(j) {
+  heard = j; if (seenLamps && j.lamps > seenLamps) flames(Math.min(9, j.lamps - seenLamps)); seenLamps = j.lamps; const a = T("people")(j.joined), b = T("lamps")(j.lamps);
+  $("people").querySelector("b").textContent = a || b; $("people").querySelector("small").textContent = a ? b : "";
+}
+function flames(n) { if (still.matches) return; for (let i = 0; i < n; i++) { const e = document.createElement("i"); e.style.left = 8 + Math.random() * 84 + "%"; e.style.animationDelay = i * .35 + "s"; e.style.setProperty("--w", (Math.random() * 60 - 30).toFixed(0) + "px"); e.onanimationend = () => e.remove(); $("flames").append(e); } }
+const count = act => tell(telling, act).then(crowd, () => { });
+function door() { const w = where(slots, clock()), b = $("join"), l = L(); b.querySelector("strong").textContent = T("live"); b.querySelector("small").textContent = w.i < 0 ? T("soon")(mmss(w.wait)) : T("now")(scenes[w.i].title[l]); b.lang = lang; }
+function together() {
+  if (!entered) { door(); return; } if (!live) return; const w = where(slots, clock()), l = L();
+  if (w.show !== telling) { telling = w.show; seenLamps = 0; crowd({ joined: 0, lamps: 0 }); pulse = 0; if (save.joined !== telling) { save.joined = telling; store(); count("join"); } else count(""); }
+  if (++pulse % 90 === 0 && !document.hidden) count("");
+  const lit = save.lamp === telling; $("lamp").textContent = T(lit ? "lit" : "lamp"); $("lamp").disabled = lit; $("leave").textContent = T("leave"); $("count").textContent = w.i < 0 ? T("begins")(mmss(w.wait)) : ""; body.classList.toggle("gathering", w.i < 0);
+  if (moving || document.hidden) return; const i = w.i < 0 ? Math.max(0, scenes.findIndex(s => s.id === "return")) : w.i;
+  if (at !== i || !cue) { const move = at !== i; cue = `${i}`; if (move) { moving = true; visit(i, { push: false }).catch(() => { }).finally(() => { moving = false; cue = at === i ? `${i}` : ""; together(); }); return; } }
+  if (w.i < 0) { if (!voice.paused) voice.pause(); return; }
+  const end = timing[scenes[i].id][lang].at(-1)[1], key = i + lang;
+  if (w.t < 0) return;
+  if (w.t > end) { if (voice.paused) setCaption(i === scenes.length - 1 ? T("home") : scenes[i].reflect[l]); return; }
+  if (cue !== key) { cue = key; beat = -1; load(w.t); play(); } else if (voice.readyState > 1 && !voice.ended) { if (Math.abs(voice.currentTime - w.t) > 1.2) voice.currentTime = w.t; if (voice.paused) play(); }
+}
+function joinLive() { live = true; cue = ""; telling = 0; hush(); setCaption(""); calm(); body.classList.add("live"); $("live").hidden = false; history.replaceState(null, "", `?live=1&lang=${lang}`); together(); }
+function endLive() { live = false; body.classList.remove("live", "gathering"); $("live").hidden = true; }
+function hush() { voice.pause(); voice.removeAttribute("src"); voice.load(); }
+$("lamp").onclick = () => { save.lamp = telling; store(); flames(1); count("lamp"); together(); }; $("leave").onclick = () => visit(at);
 
 /* looking around */
 function touchStart() { guided = false; goal = null; idle = performance.now(); }
@@ -168,6 +197,7 @@ const clampP = p => Math.max(-62, Math.min(80, p)), zoom = f => { pano.fov = Mat
 view.addEventListener("wheel", e => { e.preventDefault(); touchStart(); zoom(Math.exp(e.deltaY * .0012)); }, { passive: false });
 addEventListener("keydown", e => {
   if (!entered || document.querySelector("dialog[open]") || e.metaKey || e.ctrlKey || e.altKey) return; const s = { ArrowLeft: [-9, 0], ArrowRight: [9, 0], ArrowUp: [0, 7], ArrowDown: [0, -7] }[e.key];
+  if (live && (e.key === " " || e.key === "n" || e.key === "p")) return;
   if (s) { touchStart(); goal = [wrap(pano.yaw + s[0] * 1.6), clampP(pano.pitch + s[1] * 1.6), pano.fov]; e.preventDefault(); }
   else if (e.key === " " && !e.target.closest("button")) { e.preventDefault(); $("play").click(); } else if (e.key === "+" || e.key === "=") zoom(.9); else if (e.key === "-") zoom(1.1); else if (e.key === "n") $("next").click(); else if (e.key === "p") $("prev").click();
 });
@@ -202,14 +232,15 @@ function frame(now) {
   for (const p of pinEls) { const s = jump ? null : pano.project(p.at[0], p.at[1]), h = view.clientHeight; const off = !s || s[0] < -20 || s[0] > view.clientWidth + 20 || s[1] < 76 || s[1] > h - 170; p.b.style.visibility = off ? "hidden" : ""; if (!off) p.b.style.transform = `translate(${s[0].toFixed(1)}px,${s[1].toFixed(1)}px)`; }
 }
 
-document.querySelectorAll("[data-enter]").forEach(b => b.onclick = () => {
-  lang = save.lang = b.dataset.enter; store(); sound.start(); entered = true; body.classList.remove("arriving"); labels(); pins(); pano.fov = Math.min(pano.fov, 80); title(at); setTimeout(() => $("card").classList.remove("on"), 2600); load(0); play(); history.replaceState(null, "", `?s=${scenes[at].id}&lang=${lang}`); if (!save.taught) { setTimeout(() => toast(T("look")), 3000); save.taught = 1; store(); } view.focus({ preventScroll: true });
-});
+function enter(to, withAll) {
+  lang = save.lang = to; store(); sound.start(); entered = true; body.classList.remove("arriving"); labels(); pins(); pano.fov = Math.min(pano.fov, 80); if (withAll) { load(0); voice.play().catch(() => { }); joinLive(); } else { title(at); setTimeout(() => $("card").classList.remove("on"), 2600); load(0); play(); history.replaceState(null, "", `?s=${scenes[at].id}&lang=${lang}`); } if (!save.taught) { setTimeout(() => toast(T("look")), 3000); save.taught = 1; store(); } view.focus({ preventScroll: true });
+}
+document.querySelectorAll("[data-enter]").forEach(b => b.onclick = () => enter(b.dataset.enter, q.has("live"))); $("join").onclick = () => enter(lang, true);
 $("play").onclick = () => { if (!voice.paused) voice.pause(); else { if (voice.ended) { voice.currentTime = 0; beat = -1; body.classList.remove("told"); guided = true; } play(); } };
 $("next").onclick = () => visit(at === scenes.length - 1 ? 0 : at + 1); $("prev").onclick = () => at && visit(at - 1);
 $("read").onclick = openBook; $("where").onclick = openJourney; $("lang").onclick = () => setLang(lang === "hi" ? "en" : "hi");
 $("mute").onclick = () => { const m = $("mute").getAttribute("aria-pressed") !== "true"; $("mute").setAttribute("aria-pressed", m); voice.muted = m; sound.mute(m); };
-$("share").onclick = async () => { const s = scenes[at], url = `${location.origin}${location.pathname}?s=${s.id}&lang=${lang}`; try { if (navigator.share) await navigator.share({ title: `${s.title[L()]} | KATHAAYA`, text: s.place[L()], url }); else { await navigator.clipboard.writeText(url); toast(T("copied")); } } catch { } };
+$("share").onclick = async () => { const s = scenes[at], url = `${location.origin}${location.pathname}?${live ? "live=1" : "s=" + s.id}&lang=${lang}`; try { if (navigator.share) await navigator.share({ title: `${live ? T("live") : s.title[L()]} | KATHAAYA`, text: live ? T("shareLive") : s.place[L()], url }); else { await navigator.clipboard.writeText(url); toast(T("copied")); } } catch { } };
 document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
 document.addEventListener("visibilitychange", () => { if (document.hidden) { voice.pause(); sound.pause(); } else if (entered) sound.resume(); last = performance.now(); });
 view.addEventListener("webglcontextlost", e => { e.preventDefault(); setTimeout(() => location.reload(), 600); });
@@ -219,5 +250,6 @@ try {
   for (let i = 0; i < 4; i++)$("line").append(document.createElement("i"));
   pano = new Panorama(view); air = new Air($("air"), pano); requestAnimationFrame(frame);
   const want = scenes.findIndex(s => s.id === (q.get("s") || save.at)); await visit(Math.max(0, want), { push: false }); document.querySelectorAll("[data-enter]").forEach(b => b.disabled = false);
+  slots = plan(scenes.map(s => s.id), timing); $("join").disabled = false; if (q.has("live")) $("join").classList.add("invited"); door(); tell(where(slots, clock()).show).then(door, () => { }); setInterval(together, 500);
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
 } catch (e) { console.error(e); toast(e.message === "webgl" ? "This browser cannot show 360 degree worlds. Please try Chrome or Safari." : T("fail")); }
