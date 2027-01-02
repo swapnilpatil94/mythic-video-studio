@@ -1,6 +1,11 @@
-detail-c
-leap
-battle
-return
+detail-d
+exile
+swayamvara
+ayodhya
+boons
+chitrakoot
+kishkindha
 ashoka
 setu
+battle
+return
