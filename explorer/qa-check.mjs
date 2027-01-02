@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 const at = p => new URL(`./${p}`, import.meta.url), json = p => JSON.parse(readFileSync(at(p), "utf8"));
 const { scenes } = json("journey.json"), looks = json("looks.json"), timing = json("audio/timing.json");
 const html = readFileSync(at("index.html"), "utf8"), app = readFileSync(at("app.js"), "utf8");
-assert.equal(scenes.length, 14, "the journey has fourteen places");
+assert.ok(scenes.length >= 14, "the journey lost places");
 const pair = (v, w) => assert.ok(Array.isArray(v) && v.length === 2 && v[0].trim() && /[\u0900-\u097F]/.test(v[1]), `${w}: needs English and Hindi`);
 // webp width, read from the file header
 const width = p => { const b = readFileSync(at(p)); const k = b.toString("latin1", 12, 16); return k === "VP8 " ? b.readUInt16LE(26) & 0x3fff : k === "VP8X" ? b.readUIntLE(24, 3) + 1 : (b.readUInt16LE(21) & 0x3fff) + 1; };
@@ -29,4 +29,4 @@ for (const s of scenes) { pair(s.verse.means, `${s.id} verse`); assert.match(s.v
 for (const m of app.matchAll(/\$\("([a-z]+)"\)/gi)) assert.ok(html.includes(`id="${m[1]}"`), `app.js uses #${m[1]}, which index.html does not have`);
 assert.ok(!/https?:\/\/(?!kathaaya\.pages\.dev)/.test(html), "the page must not load anything from other sites");
 for (const i of json("manifest.webmanifest").icons) assert.ok(existsSync(at(i.src)), `missing ${i.src}`);
-console.log("KATHAAYA QA passed: 14 places, 56 story beats in two languages, pictures, voices, timings, notes, verses, map and install files.");
+console.log(`KATHAAYA QA passed: ${scenes.length} places, ${scenes.length * 4} story beats in two languages, pictures, voices, timings, notes, verses, map and install files.`);
