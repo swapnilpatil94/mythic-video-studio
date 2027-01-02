@@ -1,6 +1,6 @@
 # KATHAAYA: stand inside the Ramayana
 
-Fourteen places in 360 degrees, from Ayodhya to Lanka and home again, narrated in Hindi and English. Static files, no build step, no outside requests. Cloudflare Pages publishes this folder from `main`.
+Eighteen places in 360 degrees, from Ayodhya to Lanka and home again, narrated in Hindi and English. Static files, no build step, no outside requests. Cloudflare Pages publishes this folder from `main`.
 
 Run it: `python3 -m http.server 8080` in this folder. Check it: `node qa-check.mjs`.
 

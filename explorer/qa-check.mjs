@@ -25,7 +25,7 @@ for (const s of scenes) {
 const chart = json("map.json"), onMap = chart.spots.flatMap(p => p.scenes);
 assert.deepEqual([...onMap].sort(), scenes.map(s => s.id).sort(), "every place is on the map exactly once"); assert.ok(existsSync(at("map.webp")), "missing map.webp");
 for (const p of chart.spots) { pair(p.t, `map ${p.id}`); pair(p.now, `map ${p.id} today`); assert.ok(p.at.every(v => v > 0 && v < 100), `${p.id}: off the map`); }
-for (const s of scenes) { pair(s.verse.means, `${s.id} verse`); assert.match(s.verse.ref, /^[1-7]\.\d+\.\d+$/); assert.ok(/॥$/.test(s.verse.sa), `${s.id}: verse in Sanskrit`); const k = +s.verse.ref[0]; assert.equal(k, +s.sarga[0], `${s.id}: verse from another book`); }
+for (const s of scenes) { pair(s.verse.means, `${s.id} verse`); assert.match(s.verse.ref, /^[1-7]\.\d+\.\d+(–\d+)?$/); assert.ok(/॥$/.test(s.verse.sa), `${s.id}: verse in Sanskrit`); const k = +s.verse.ref[0]; assert.equal(k, +s.sarga[0], `${s.id}: verse from another book`); }
 for (const m of app.matchAll(/\$\("([a-z]+)"\)/gi)) assert.ok(html.includes(`id="${m[1]}"`), `app.js uses #${m[1]}, which index.html does not have`);
 assert.ok(!/https?:\/\/(?!kathaaya\.pages\.dev)/.test(html), "the page must not load anything from other sites");
 for (const i of json("manifest.webmanifest").icons) assert.ok(existsSync(at(i.src)), `missing ${i.src}`);
