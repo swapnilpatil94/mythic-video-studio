@@ -70,8 +70,8 @@ const SHOTS = [[[-.11, 0, 0], [.1, 0, .01]], [[.03, -.12, 0], [.05, .12, .01]], 
 let cam = [0, 0, 0], nextFlash = 0;
 function film(now, dt) {
   const t = now / 1000, k = looks[scenes[at].id], dir = y => [Math.sin(y * Math.PI / 180), -Math.cos(y * Math.PI / 180)];
-  let f = .015 * Math.sin(t * .21), r = .045 * Math.sin(t * .17 + 1), u = .02 * Math.sin(t * .27);
-  if (guided && beat >= 0) { const [s, e] = timing[scenes[at].id][lang][beat], p = Math.max(0, Math.min(1, (voice.currentTime - s) / (e - s + .6))), q = p * p * (3 - 2 * p), [A, B] = SHOTS[(beat + at) % 4], w = i => A[i] + (B[i] - A[i]) * q, room = Math.min(1.25, pano.reach(k.gaze[beat][0], k.gaze[beat][1]) / 2); f += w(0) * room; r += w(1); u += w(2); }
+  let f = .015 * Math.sin(t * .21), r = .03 * Math.sin(t * .17 + 1), u = .02 * Math.sin(t * .27);
+  if (guided && beat >= 0) { const [s, e] = timing[scenes[at].id][lang][beat], p = Math.max(0, Math.min(1, (voice.currentTime - s) / (e - s + .6))), q = p * p * (3 - 2 * p), [A, B] = SHOTS[(beat + at) % 4], w = i => A[i] + (B[i] - A[i]) * q, room = Math.min(1.25, pano.reach(k.gaze[beat][0], k.gaze[beat][1]) / 2); f += w(0) * room * .8; r += w(1) * room * .6; u += w(2) * room * .7; }
   // turning your head moves your eyes a little too: near things slide past far ones
   const [x, z] = dir(pano.yaw), g = [x * (f + .05) - z * r, u + .05 * Math.sin(pano.pitch * Math.PI / 180), z * (f + .05) + x * r], m = 1 - Math.exp(-dt * 1.5); cam = cam.map((c, i) => c + (g[i] - c) * m); pano.cam = cam;
   if (k.flash) { if (!nextFlash) nextFlash = t + 3; const d = t - nextFlash; pano.flash = d < 0 ? 0 : (Math.exp(-d * 9) + (d > .16 ? .8 * Math.exp(-(d - .16) * 5) : 0)) * k.flash; if (d > 1.5) { nextFlash = t + 6 + Math.random() * 9; if (entered) sound.thunder(); } } else { pano.flash = 0; nextFlash = 0; }

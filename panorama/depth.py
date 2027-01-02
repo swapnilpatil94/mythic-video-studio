@@ -24,6 +24,18 @@ def nearness(net, im):
         o = o * np.sqrt(1 + np.minimum(px * px + py * py, 4)) ** -1; s = m > .3; k, c = np.polyfit(o[s], base[s], 1); acc += (o * max(k, 0) + c) * m; ws += m
     m = np.clip(ws, 0, 1); return base * (1 - m) + acc / np.maximum(ws, 1e-3) * m
 def blur(a, s): p = W // 4; return cv2.GaussianBlur(np.concatenate([a[:, -p:], a, a[:, :p]], 1), (0, 0), s)[:, p:-p]
+def solid(d, rgb, r=7):
+    """Faces must never bend: line the depth up with the outlines in the picture, then level each person so they move as one piece."""
+    c = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB).astype(np.float32)
+    for colour, depth, space in ((9, .5, 4), (9, .25, 4), (40, .07, 6), (60, .07, 6), (60, .07, 6), (60, .07, 6)):
+        num, den = np.zeros_like(d), np.zeros_like(d)
+        for y in range(-r, r + 1):
+            for x in range(-r, r + 1):
+                if x * x + y * y > r * r: continue
+                q = np.roll(np.roll(d, y, 0), x, 1); k = np.roll(np.roll(c, y, 0), x, 1)
+                w = np.exp(-(x * x + y * y) / (2 * space * space) - ((k - c) ** 2).sum(-1) / (2 * colour * colour) - (q - d) ** 2 / (2 * depth * depth)); num += w * q; den += w
+        d = num / den
+    return d.astype(np.float32)
 if __name__ == "__main__":
     net = ort.InferenceSession(sys.argv[1]); root = pathlib.Path(sys.argv[2]) / "scenes"
     for id in sys.argv[3:]:
@@ -31,8 +43,8 @@ if __name__ == "__main__":
         lo, hi = np.percentile(d, 1), np.percentile(d, 99); d = np.clip((d - lo) / (hi - lo), 0, 1); sm = cv2.resize(im, (W, H), interpolation=cv2.INTER_AREA)
         far = (d < .05) & (np.arange(H)[:, None] < H * .5); sky = cv2.erode(far.astype(np.float32), np.ones((9, 9))); sky = blur(sky, 5) * np.clip((H * .5 - np.arange(H)[:, None]) / 30, 0, 1)
         hsv = cv2.cvtColor(sm, cv2.COLOR_RGB2HSV).astype(np.float32); hue, sat, val = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-        green = ((hue > 24) & (hue < 88) & (sat > 60) & (val > 25) & (d > .04)).astype(np.float32); sway = np.clip(blur(green, 7) * 1.5 - .25, 0, 1)
+        green = ((hue > 33) & (hue < 88) & (sat > 60) & (val > 25) & (d > .04)).astype(np.float32); sway = np.clip(blur(green, 7) * 1.5 - .25, 0, 1)
         # the near side of every edge reaches a little further, so people move whole and only the background stretches
-        d = blur(cv2.dilate(d.astype(np.float32), np.ones((5, 5))), 1.6)
+        d = solid(d.astype(np.float32), sm); d = blur(cv2.dilate(d, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))), 1.1)
         half = lambda a: cv2.resize(a.astype(np.float32), (W // 2, H), interpolation=cv2.INTER_AREA)
         out = np.concatenate([d, np.concatenate([half(sky), half(sway)], 1)], 0); cv2.imwrite(str(root / f"{id}-d.webp"), (out * 255).round().astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 82]); print(id, (root / f"{id}-d.webp").stat().st_size // 1024, "KB", flush=True)

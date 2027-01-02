@@ -119,7 +119,7 @@ export class Panorama {
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; this.gl.viewport(0, 0, w, h); }
   }
   // fov is the angle across the longer comfortable side, so phones are not zoomed in too far
-  vfov() { const a = this.canvas.clientWidth / this.canvas.clientHeight; return a >= 1 ? 2 * Math.atan(Math.tan(rad(this.fov) / 2) / Math.max(1, a * .82)) : rad(this.fov); }
+  vfov() { const a = this.canvas.clientWidth / this.canvas.clientHeight; return 2 * Math.atan(Math.min(Math.tan(rad(this.fov) / 2) / Math.max(1, a * .82), .82 / a)); }
   draw(time, still) {
     const gl = this.gl, u = this.u, f = (k, x) => gl.uniform4f(u[k], ...(x || [0, 0, 0, 0])), n = this.next;
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.cur.t);
