@@ -1,16 +1,13 @@
-# One scene per line: id seed. Add the word edit to change the live picture with its text in prompts.json "edits".
-vibhishana 81
-sanjeevani 81
-indrajit 81
-agni 81
-coronation 81
-vibhishana 82
-sanjeevani 82
-indrajit 82
-agni 82
-coronation 82
-vibhishana 83
-sanjeevani 83
-indrajit 83
-agni 83
-coronation 83
+# One scene per line: id seed. Add the word edit to change the live picture (or bases/<id>.webp when there is one) with its text in prompts.json "edits".
+sanjeevani 91 edit
+indrajit 91 edit
+vibhishana 91 edit
+coronation 91 edit
+sanjeevani 92 edit
+indrajit 92 edit
+vibhishana 92 edit
+coronation 92 edit
+sanjeevani 93 edit
+indrajit 93 edit
+vibhishana 93 edit
+coronation 93 edit
