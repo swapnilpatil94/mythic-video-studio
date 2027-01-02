@@ -24,7 +24,7 @@
 <div class="shade" aria-hidden="true"></div>
 
 <header>
-  <button id="where" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span><strong id="title"></strong><small id="place"></small></span></button>
+  <button id="where" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3.500 6.500v13L9 17l6 3 5.500-2.500v-13L15 7zM9 4v13M15 7v13"/></svg><span><strong id="title"></strong><small id="place"></small></span></button>
   <div class="tools">
     <button id="lang" aria-label="Change language"></button>
     <button id="gyro" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="5" width="8" height="14" rx="1.5"/><path d="M4 9c-1.500 2-1.500 4 0 6M20 9c1.500 2 1.500 4 0 6"/></svg></button>
@@ -52,7 +52,7 @@
 </footer>
 
 <dialog id="note"><form method="dialog"><button class="x" aria-label="Close">×</button></form><h2></h2><p></p></dialog>
-<dialog id="journey"><form method="dialog"><button class="x" aria-label="Close">×</button></form><h2></h2><p class="sub"></p><div id="list"></div><p class="about"></p></dialog>
+<dialog id="journey"><form method="dialog"><button class="x" aria-label="Close">×</button></form><h2></h2><p class="sub"></p><div class="atlas"><div><div id="map" role="group"></div><p id="key"></p></div><div id="here" aria-live="polite"></div></div><p id="mapnote"></p><div id="list"></div><p class="about"></p></dialog>
 <dialog id="book"><form method="dialog"><button class="x" aria-label="Close">×</button></form><p class="src"></p><h2></h2><div id="text"></div></dialog>
 <div id="toast" role="status"></div>
 <noscript>KATHAAYA needs JavaScript to open its 360 degree worlds.</noscript>

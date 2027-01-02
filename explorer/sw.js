@@ -1,7 +1,7 @@
 // Raise the number in MEDIA whenever a picture or narration file changes, so returning visitors get the new one.
 // Visited places keep working offline. Code is always fetched fresh when there is a connection.
-const SHELL = "kathaaya-shell-1", MEDIA = "kathaaya-media-6";
-const CORE = ["./", "styles.css", "app.js", "engine.js", "sound.js", "journey.json", "looks.json", "audio/timing.json", "manifest.webmanifest", "icon-192.png"];
+const SHELL = "kathaaya-shell-2", MEDIA = "kathaaya-media-7";
+const CORE = ["./", "styles.css", "app.js", "engine.js", "sound.js", "journey.json", "looks.json", "map.json", "audio/timing.json", "manifest.webmanifest", "icon-192.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(SHELL).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== SHELL && x !== MEDIA).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 async function media(req) {

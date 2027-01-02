@@ -7,14 +7,14 @@ save.seen ||= []; save.pins ||= [];
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { } };
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const UI = {
-  en: { next: "Next", again: "Begin again", read: "Read", play: "Play the story", pause: "Pause", prev: "Previous place", mute: "Sound", share: "Share this place", gyro: "Look around by moving your phone", journey: "The Ramayana", sub: n => `${n} of 14 places visited`, differs: "What the tellings say", reflect: "To think about", look: "Drag to look around", copied: "Link copied", fail: "This place could not load. Check your connection and try again.", src: s => `Valmiki Ramayana ${s}`, sarga: "Verse-chapter numbers follow the common southern text and can shift by a few between editions.", about: "The scenes are AI artworks made for KATHAAYA, an imagined world and not a record of how these places looked. The narration is a computer voice. The retelling is original and follows Valmiki, noting where beloved later traditions differ.", drive: "Move your phone to look around", home: "You have walked from Ayodhya to Lanka, and home again." },
-  hi: { next: "आगे", again: "फिर से आरंभ", read: "पढ़ें", play: "कथा सुनें", pause: "रोकें", prev: "पिछला स्थान", mute: "ध्वनि", share: "यह स्थान साझा करें", gyro: "फ़ोन घुमाकर देखें", journey: "रामायण", sub: n => `14 में से ${n} स्थान देखे`, differs: "कथाएँ क्या कहती हैं", reflect: "सोचिए", look: "देखने के लिए घुमाइए", copied: "लिंक कॉपी हो गया", fail: "यह स्थान खुल नहीं सका। इंटरनेट जाँचकर फिर प्रयास करें।", src: s => `वाल्मीकि रामायण ${s}`, sarga: "सर्ग संख्या प्रचलित दक्षिणी पाठ के अनुसार है और संस्करणों में थोड़ी बदल सकती है।", about: "ये दृश्य KATHAAYA के लिए बनी AI कलाकृतियाँ हैं: एक कल्पित संसार, इन स्थानों का ऐतिहासिक प्रमाण नहीं। कथावाचक की आवाज़ कंप्यूटर की है। कथा मौलिक है और वाल्मीकि का अनुसरण करती है, और बताती है कि बाद की प्रिय परंपराएँ कहाँ अलग हैं।", drive: "देखने के लिए फ़ोन घुमाइए", home: "आप अयोध्या से लंका गए, और घर लौट आए।" }
+  en: { next: "Next", again: "Begin again", read: "Read", play: "Play the story", pause: "Pause", prev: "Previous place", mute: "Sound", share: "Share this place", gyro: "Look around by moving your phone", journey: "The Ramayana", sub: n => `${n} of 14 places visited`, differs: "What the tellings say", reflect: "To think about", look: "Drag to look around", copied: "Link copied", fail: "This place could not load. Check your connection and try again.", src: s => `Valmiki Ramayana ${s}`, map: "Map of the journey", verse: "In Valmiki's words", path: "Rama's path", leapt: "Hanuman's leap", flew: "The flight home", mapnote: "Places follow living tradition. Valmiki names them but gives no map. Heights: Mapzen and SRTM. Coast and rivers: Natural Earth.", sarga: "Source: the Valmiki Ramayana in Sanskrit. The story was checked against the open IIT Kanpur text and M. N. Dutt's English translation (1891 to 1894), and the verse numbers follow IIT Kanpur. Other editions, such as Gita Press, number some chapters of the Yuddha Kanda two or three lower.", about: "The scenes are AI artworks made for KATHAAYA, an imagined world and not a record of how these places looked. The narration is a computer voice. The retelling is original and follows Valmiki, noting where beloved later traditions differ.", drive: "Move your phone to look around", home: "You have walked from Ayodhya to Lanka, and home again." },
+  hi: { next: "आगे", again: "फिर से आरंभ", read: "पढ़ें", play: "कथा सुनें", pause: "रोकें", prev: "पिछला स्थान", mute: "ध्वनि", share: "यह स्थान साझा करें", gyro: "फ़ोन घुमाकर देखें", journey: "रामायण", sub: n => `14 में से ${n} स्थान देखे`, differs: "कथाएँ क्या कहती हैं", reflect: "सोचिए", look: "देखने के लिए घुमाइए", copied: "लिंक कॉपी हो गया", fail: "यह स्थान खुल नहीं सका। इंटरनेट जाँचकर फिर प्रयास करें।", src: s => `वाल्मीकि रामायण ${s}`, map: "यात्रा का मानचित्र", verse: "वाल्मीकि के शब्दों में", path: "राम का मार्ग", leapt: "हनुमान की छलाँग", flew: "घर की उड़ान", mapnote: "स्थान जीवित परंपरा के अनुसार हैं। वाल्मीकि इनके नाम देते हैं, मानचित्र नहीं। ऊँचाई: Mapzen और SRTM। तट और नदियाँ: Natural Earth।", sarga: "स्रोत: संस्कृत वाल्मीकि रामायण। कथा को IIT कानपुर के खुले पाठ और एम. एन. दत्त के अंग्रेज़ी अनुवाद (1891 से 1894) से मिलाया गया है, और श्लोक संख्या IIT कानपुर के अनुसार है। गीता प्रेस जैसे संस्करणों में युद्धकाण्ड के कुछ सर्गों की संख्या दो-तीन कम है।", about: "ये दृश्य KATHAAYA के लिए बनी AI कलाकृतियाँ हैं: एक कल्पित संसार, इन स्थानों का ऐतिहासिक प्रमाण नहीं। कथावाचक की आवाज़ कंप्यूटर की है। कथा मौलिक है और वाल्मीकि का अनुसरण करती है, और बताती है कि बाद की प्रिय परंपराएँ कहाँ अलग हैं।", drive: "देखने के लिए फ़ोन घुमाइए", home: "आप अयोध्या से लंका गए, और घर लौट आए।" }
 };
 const q = new URLSearchParams(location.search);
 let lang = ["hi", "en"].includes(q.get("lang")) ? q.get("lang") : save.lang || (navigator.language?.startsWith("hi") ? "hi" : "en");
 const L = () => lang === "hi" ? 1 : 0, T = k => UI[lang][k];
 
-let scenes, looks, timing, pano, air, at = 0, ready = false, entered = false, guided = true, beat = -1, drag = null, vel = [0, 0], goal = null, idle = 0, turn = 0, jump = 0, gyroOff = null, captionFor = "";
+let scenes, looks, timing, chart, pano, air, at = 0, ready = false, entered = false, guided = true, beat = -1, drag = null, vel = [0, 0], goal = null, idle = 0, turn = 0, jump = 0, gyroOff = null, captionFor = "";
 const sound = new Ambience(), voice = new Audio(); voice.preload = "auto";
 
 const bitmaps = new Map();
@@ -98,14 +98,34 @@ function pins() {
 function openBook() {
   const s = scenes[at], l = L(), box = $("text"); voice.pause(); $("book").querySelector(".src").textContent = `${s.kanda[l]} · ${T("src")(s.sarga)}`; $("book").querySelector("h2").textContent = s.title[l]; box.replaceChildren();
   const add = (tag, text) => { const e = document.createElement(tag); e.textContent = text; box.append(e); };
-  s.beats.forEach(b => add("p", b[l])); add("h3", T("differs")); add("p", s.differs[l]); add("h3", T("reflect")); add("p", s.reflect[l]); $("book").showModal(); $("book").scrollTop = 0;
+  s.beats.forEach(b => add("p", b[l])); add("h3", T("verse")); add("blockquote", s.verse.sa.replace("। ", "।\n")); box.lastChild.lang = "sa"; add("p", `${s.verse.means[l]} (${s.verse.ref})`); add("h3", T("differs")); add("p", s.differs[l]); add("h3", T("reflect")); add("p", s.reflect[l]); $("book").showModal(); $("book").scrollTop = 0;
 }
 function openJourney() {
-  const l = L(), box = $("list"); $("journey").querySelector("h2").textContent = T("journey"); $("journey").querySelector(".sub").textContent = T("sub")(save.seen.length); $("journey").querySelector(".about").textContent = T("about") + " " + T("sarga"); box.replaceChildren(); let kanda = "";
+  const l = L(), box = $("list"); $("journey").querySelector("h2").textContent = T("journey"); $("journey").querySelector(".sub").textContent = T("sub")(save.seen.length); $("journey").querySelector(".about").textContent = T("about") + " " + T("sarga"); box.replaceChildren(); openMap(); let kanda = "";
   scenes.forEach((s, i) => {
     if (s.kanda[0] !== kanda) { kanda = s.kanda[0]; const h = document.createElement("h3"); h.textContent = s.kanda[l]; box.append(h); }
-    const b = document.createElement("button"), im = new Image(), t = document.createElement("strong"), p = document.createElement("small"); im.src = `scenes/${s.id}-t.webp`; im.alt = ""; im.loading = "lazy"; t.textContent = (save.seen.includes(s.id) ? "✓ " : "") + s.title[l]; p.textContent = s.place[l]; b.append(im, t, p); if (i === at) b.setAttribute("aria-current", "true"); b.onclick = () => { $("journey").close(); visit(i); }; box.append(b);
-  }); $("journey").showModal(); $("journey").querySelector("[aria-current]")?.scrollIntoView({ block: "center" });
+    box.append(card(i));
+  }); $("journey").showModal(); $("journey").scrollTop = 0;
+}
+/* the map: the route in story order, drawn over real land. Red is what you have already walked */
+const SVG = (tag, at) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
+const spotOf = id => chart.spots.findIndex(p => p.scenes.includes(id));
+function openMap() {
+  const l = L(), box = $("map"), [w, h] = chart.size, svg = SVG("svg", { viewBox: `0 0 ${w} ${h}`, "aria-hidden": "true" }); box.replaceChildren(); box.setAttribute("aria-label", T("map")); box.style.aspectRatio = `${w} / ${h}`;
+  const im = new Image(); im.src = "map.webp"; im.alt = ""; box.append(im, svg); const P = i => [chart.spots[i].at[0] * w / 100, chart.spots[i].at[1] * h / 100];
+  for (let i = 1; i < scenes.length; i++) {
+    const a = spotOf(scenes[i - 1].id), b = spotOf(scenes[i].id); if (a === b) continue; const [x, y] = P(a), [u, v] = P(b), home = i === scenes.length - 1, air = home || scenes[i].id === "ashoka", k = home ? -.34 : air ? -.5 : i % 2 ? .1 : -.1;
+    svg.append(SVG("path", { d: `M${x} ${y}Q${(x + u) / 2 - (v - y) * k} ${(y + v) / 2 + (u - x) * k} ${u} ${v}`, class: `way${air ? " air" : ""}${i <= at ? " done" : ""}` }));
+  }
+  chart.spots.forEach((p, i) => { const b = document.createElement("button"); b.className = `spot ${p.side}${p.scenes.some(s => save.seen.includes(s)) ? " seen" : ""}`; b.style.left = p.at[0] + "%"; b.style.top = p.at[1] + "%"; b.textContent = p.t[l]; b.onclick = () => pick(i); box.append(b); });
+  $("key").replaceChildren(...[["", "path"], ["air", "leapt"]].map(([c, k]) => { const s = document.createElement("span"); s.className = c; s.textContent = c ? `${T("leapt")}, ${T("flew").toLowerCase()}` : T(k); return s; }));
+  $("mapnote").textContent = T("mapnote"); pick(spotOf(scenes[at].id));
+}
+function card(i) {
+  const s = scenes[i], l = L(), b = document.createElement("button"), im = new Image(), t = document.createElement("strong"), p = document.createElement("small"); im.src = `scenes/${s.id}-t.webp`; im.alt = ""; im.loading = "lazy"; t.textContent = (save.seen.includes(s.id) ? "✓ " : "") + s.title[l]; p.textContent = s.place[l]; b.append(im, t, p); if (i === at) b.setAttribute("aria-current", "true"); b.onclick = () => { $("journey").close(); visit(i); }; return b;
+}
+function pick(i) {
+  const p = chart.spots[i], l = L(); document.querySelectorAll(".spot").forEach((b, n) => b.setAttribute("aria-pressed", n === i)); const h = document.createElement("h3"), n = document.createElement("p"), g = document.createElement("div"); h.textContent = p.t[l]; n.textContent = p.now[l]; g.className = "cards"; g.append(...p.scenes.map(id => card(scenes.findIndex(s => s.id === id)))); $("here").replaceChildren(h, n, g);
 }
 let toastT; function toast(m) { $("toast").textContent = m; $("toast").classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => $("toast").classList.remove("on"), 2800); }
 function setLang(x) { if (x === lang) return; lang = save.lang = x; store(); labels(); pins(); captionFor = "-"; if (entered) { const was = !voice.paused, b = Math.max(0, beat); load(timing[scenes[at].id][lang][b][0] - .2); beat = -1; if (was) play(); else if (!voice.ended) setCaption(scenes[at].beats[b][L()]); } history.replaceState(null, "", `?s=${scenes[at].id}&lang=${lang}`); }
@@ -171,7 +191,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) { voi
 view.addEventListener("webglcontextlost", e => { e.preventDefault(); setTimeout(() => location.reload(), 600); });
 
 try {
-  const [j, k, t] = await Promise.all([json("journey.json"), json("looks.json"), json("audio/timing.json")]); scenes = j.scenes; looks = k; timing = t;
+  const [j, k, t, m] = await Promise.all([json("journey.json"), json("looks.json"), json("audio/timing.json"), json("map.json")]); scenes = j.scenes; looks = k; timing = t; chart = m;
   for (let i = 0; i < 4; i++)$("line").append(document.createElement("i"));
   pano = new Panorama(view); air = new Air($("air"), pano); requestAnimationFrame(frame);
   const want = scenes.findIndex(s => s.id === (q.get("s") || save.at)); await visit(Math.max(0, want), { push: false }); document.querySelectorAll("[data-enter]").forEach(b => b.disabled = false);
