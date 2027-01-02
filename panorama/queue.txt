@@ -1,33 +1,10 @@
 # One scene per line: id seed. Add the word edit to change the live picture with its text in prompts.json "edits".
-ayodhya 51 edit
-ayodhya 52 edit
-swayamvara 51 edit
-swayamvara 52 edit
-swayamvara 53 edit
-boons 51 edit
-boons 52 edit
-exile 51 edit
-exile 52 edit
-exile 53 edit
-chitrakoot 51 edit
-chitrakoot 52 edit
-chitrakoot 53 edit
-return 51 edit
-return 52 edit
-return 53 edit
-setu 51 edit
-setu 52 edit
-kishkindha 51 edit
-kishkindha 52 edit
-battle 51 edit
-battle 52 edit
-ashoka 51 edit
-ashoka 52 edit
-swayamvara 61
-swayamvara 62
-exile 61
-exile 62
-chitrakoot 61
-chitrakoot 62
-return 61
-return 62
+jatayu 51 edit
+jatayu 52 edit
+jatayu 53 edit
+ganga 51 edit
+ganga 52 edit
+ganga 53 edit
+leap 51 edit
+leap 52 edit
+leap 53 edit
