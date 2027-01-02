@@ -9,6 +9,7 @@ Run it: `python3 -m http.server 8080` in this folder. Check it: `node qa-check.m
 | `journey.json` | The story: narration, source in Valmiki, how tellings differ, a question to think about. `[English, Hindi]` pairs |
 | `looks.json` | For each place: camera move per beat, tap-to-learn notes, moving water `[centre, half width, top, bottom]` in degrees, lamp flicker, floating particles, sounds |
 | `map.json`, `map.webp` | The journey map: each spot's position in percent of the picture, its name today, and the scenes there |
+| `scenes/<id>-d.webp` | Depth, sky and leaf map made by `panorama/depth.py`. Make it again whenever the picture changes |
 | `engine.js` | The 360 viewer (WebGL) and the particles |
 | `sound.js` | River, wind, birds, fire, tanpura and more, synthesised in the browser |
 | `app.js` | Narration, guided camera, controls, languages, sharing |

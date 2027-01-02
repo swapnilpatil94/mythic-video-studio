@@ -39,6 +39,11 @@ export class Ambience {
   birds(o) { this.every(o, 1300, () => { if (Math.random() < .55) { const b = 2100 + Math.random() * 2300, p = Math.random() * 2 - 1, k = 2 + Math.random() * 4 | 0; for (let i = 0; i < k; i++)this.tone(o, b * (1 + Math.random() * .2), b * (.8 + Math.random() * .5), .09 + Math.random() * .08, .16, "sine", i * .14, p); } }); }
   crickets(o) { this.every(o, 900, () => { const f = 4300 + Math.random() * 300, p = Math.random() * 1.6 - .8; for (let i = 0; i < 4; i++)this.tone(o, f, f, .045, .07, "sine", i * .06, p); }); }
   fire(o) { this.wash(o, "lowpass", 240, .4, .5, .6, .9); this.every(o, 110, () => { if (Math.random() < .5) this.tone(o, 900 + Math.random() * 2600, 200, .018 + Math.random() * .03, .2 * Math.random(), "square", Math.random() * .1, Math.random() - .5); }); }
+  // one roll of thunder, for when the sky flashes
+  thunder() {
+    if (!this.ctx || this.ctx.state !== "running") return; const C = this.ctx, t = C.currentTime + .5 + Math.random() * .8, s = C.createBufferSource(), f = C.createBiquadFilter(), g = C.createGain(); s.buffer = this.noise; s.playbackRate.value = .5; f.type = "lowpass"; f.frequency.setValueAtTime(420, t); f.frequency.exponentialRampToValueAtTime(70, t + 3.5);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.1, t + .08); g.gain.exponentialRampToValueAtTime(.35, t + .7); g.gain.linearRampToValueAtTime(.6, t + 1); g.gain.exponentialRampToValueAtTime(.001, t + 4); s.connect(f).connect(g).connect(this.out); s.start(t, Math.random() * 2); s.stop(t + 4.1);
+  }
   drums(o) { let k = 0; this.every(o, 420, () => { const s = [1, 0, .5, .6, 1, 0, .4, 0][k++ % 8]; if (s) this.tone(o, 120, 46, .42, .8 * s, "sine"); }); }
   bells(o) { this.every(o, 3100, () => { const p = Math.random() * 1.4 - .7; [1, 2.01, 2.99, 4.2].forEach((m, i) => this.tone(o, 620 * m, 618 * m, 2.4 / (i + 1), .09 / (i + 1), "sine", 0, p)); }); }
   // four plucked strings of a tanpura: Pa Sa' Sa' Sa

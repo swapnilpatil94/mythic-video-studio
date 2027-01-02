@@ -24,44 +24,64 @@ function bitmap(src) {
       if (window.createImageBitmap) { try { return await createImageBitmap(b); } catch { } }
       const i = new Image(); i.src = URL.createObjectURL(b); await i.decode(); return i;
     }).catch(e => { bitmaps.delete(src); throw e; }));
-    while (bitmaps.size > 5) bitmaps.delete(bitmaps.keys().next().value);
+    while (bitmaps.size > 7) bitmaps.delete(bitmaps.keys().next().value);
   }
   return bitmaps.get(src);
 }
 const small = i => `scenes/${scenes[i].id}-s.webp`;
+const depth = i => `scenes/${scenes[i].id}-d.webp`;
 const large = i => `scenes/${scenes[i].id}${pano.max >= 4096 ? "" : "-m"}.webp`;
 
 async function visit(i, { talk = true, push = true } = {}) {
   const mine = ++turn; i = (i + scenes.length) % scenes.length; const s = scenes[i], k = looks[s.id];
-  voice.pause(); body.classList.remove("told", "playing"); setCaption("");
+  voice.pause(); calm(); body.classList.remove("told", "playing"); setCaption("");
   let img, sharp = false;
-  const big = bitmap(large(i));
+  const big = bitmap(large(i)), deep = Promise.race([bitmap(depth(i)).catch(() => null), new Promise(r => setTimeout(r, 2500))]);
   big.catch(() => { });
   try {
     // the small picture opens the door at once; the sharp one replaces it as soon as it lands
     img = await Promise.race([big.then(x => (sharp = true, x)), bitmap(small(i))]);
   } catch { try { img = await big; sharp = true; } catch { if (mine === turn) toast(T("fail")); return; } }
   if (mine !== turn) return;
-  const slot = pano.texture(); slot.fx = { water: k.water, lamp: k.lamp }; pano.fill(slot, img);
+  const slot = pano.texture(); slot.fx = k; pano.fill(slot, img); const d = await deep; if (mine !== turn) { pano.drop(slot); return; } if (d) pano.depth(slot, d); if (entered) title(i);
   if (ready && !still.matches) {
     pano.next = slot; pano.mix = 0; const t0 = performance.now(), f0 = pano.fov;
     await new Promise(done => { jump = now => { const t = Math.min(1, (now - t0) / 1500); pano.mix = t; pano.fov = f0 - 14 * Math.sin(t * Math.PI / 2); if (t === 1) { jump = 0; done(); } }; });
     if (pano.next !== slot) return;
   }
-  pano.gl.deleteTexture(pano.cur.t); pano.cur = slot; pano.next = null; ready = true; at = i;
+  pano.drop(pano.cur); pano.cur = slot; pano.next = null; ready = true; at = i;
   pano.yaw = k.start[0]; pano.pitch = k.start[1]; pano.fov = k.start[2]; goal = null; vel = [0, 0]; beat = -1; guided = true;
   air.set(still.matches ? [] : k.air); sound.scene(k.sound); save.at = s.id; store(); labels(); pins();
   if (push) history.replaceState(null, "", `?s=${s.id}&lang=${lang}`);
   if (!sharp) big.then(x => { if (mine === turn) pano.fill(pano.cur, x); }).catch(() => { });
-  if (entered) { load(0); if (talk) play(); }
+  if (entered) { load(0); if (talk) play(); setTimeout(() => { if (mine === turn) $("card").classList.remove("on"); }, 2300); }
   if (i + 1 < scenes.length) setTimeout(() => { if (mine === turn) bitmap(small(i + 1)).catch(() => { }); }, 2500);
+}
+
+/* the chapter card, and the film that runs on by itself until you touch it */
+function title(i) { const s = scenes[i], l = L(); $("card").replaceChildren(...[["small", s.kanda[l]], ["strong", s.title[l]], ["span", s.place[l]]].map(([t, x]) => { const e = document.createElement(t); e.textContent = x; return e; })); $("card").classList.add("on"); }
+let onward = 0, stir = 0;
+function calm() { clearTimeout(onward); onward = 0; $("next").classList.remove("onward"); }
+function goOn() { if (at === scenes.length - 1 || still.matches) return; calm(); $("next").classList.add("onward"); onward = setTimeout(() => { calm(); if (!document.hidden && !document.querySelector("dialog[open]")) visit(at + 1); }, 8000); }
+for (const e of ["pointerdown", "pointermove", "keydown", "wheel"]) addEventListener(e, () => { stir = performance.now(); if (e !== "pointermove" && onward) calm(); }, { passive: true });
+
+/* the camera: every line of the story is one shot. Push in, slide across, rise, or push close */
+const SHOTS = [[[-.11, 0, 0], [.1, 0, .01]], [[.03, -.12, 0], [.05, .12, .01]], [[-.02, .05, -.05], [.06, -.02, .12]], [[-.04, 0, .02], [.19, .02, 0]]];
+let cam = [0, 0, 0], nextFlash = 0;
+function film(now, dt) {
+  const t = now / 1000, k = looks[scenes[at].id], dir = y => [Math.sin(y * Math.PI / 180), -Math.cos(y * Math.PI / 180)];
+  let f = .015 * Math.sin(t * .21), r = .045 * Math.sin(t * .17 + 1), u = .02 * Math.sin(t * .27);
+  if (guided && beat >= 0) { const [s, e] = timing[scenes[at].id][lang][beat], p = Math.max(0, Math.min(1, (voice.currentTime - s) / (e - s + .6))), q = p * p * (3 - 2 * p), [A, B] = SHOTS[(beat + at) % 4], w = i => A[i] + (B[i] - A[i]) * q, room = Math.min(1.25, pano.reach(k.gaze[beat][0], k.gaze[beat][1]) / 2); f += w(0) * room; r += w(1); u += w(2); }
+  // turning your head moves your eyes a little too: near things slide past far ones
+  const [x, z] = dir(pano.yaw), g = [x * (f + .05) - z * r, u + .05 * Math.sin(pano.pitch * Math.PI / 180), z * (f + .05) + x * r], m = 1 - Math.exp(-dt * 1.5); cam = cam.map((c, i) => c + (g[i] - c) * m); pano.cam = cam;
+  if (k.flash) { if (!nextFlash) nextFlash = t + 3; const d = t - nextFlash; pano.flash = d < 0 ? 0 : (Math.exp(-d * 9) + (d > .16 ? .8 * Math.exp(-(d - .16) * 5) : 0)) * k.flash; if (d > 1.5) { nextFlash = t + 6 + Math.random() * 9; if (entered) sound.thunder(); } } else { pano.flash = 0; nextFlash = 0; }
 }
 
 /* narration: one file per place and language, with the time of every beat */
 function load(t) { voice.src = `audio/${scenes[at].id}.${lang}.mp3`; if (t) voice.addEventListener("loadedmetadata", () => voice.currentTime = t, { once: true }); }
 function play() { voice.play().then(() => body.classList.add("playing"), e => { if (e.name !== "AbortError") { body.classList.remove("playing"); told(); } }); }
 function told() { body.classList.add("told"); body.classList.remove("playing"); const id = scenes[at].id; if (!save.seen.includes(id)) { save.seen.push(id); store(); } }
-voice.addEventListener("ended", () => { told(); setCaption(at === scenes.length - 1 ? T("home") : scenes[at].reflect[L()]); });
+voice.addEventListener("ended", () => { told(); setCaption(at === scenes.length - 1 ? T("home") : scenes[at].reflect[L()]); goOn(); });
 voice.addEventListener("pause", () => body.classList.remove("playing")); voice.addEventListener("playing", () => body.classList.add("playing"));
 function follow() {
   if (!entered || voice.ended) return; const times = timing[scenes[at].id][lang], t = voice.currentTime;
@@ -172,6 +192,8 @@ function frame(now) {
     else { const d = Math.exp(-dt * 3.4); pano.yaw = wrap(pano.yaw + vel[0] * dt); pano.pitch = clampP(pano.pitch + vel[1] * dt); vel = [vel[0] * d, vel[1] * d]; }
     if (!still.matches && !gyroOn && (guided || !entered)) pano.yaw = wrap(pano.yaw + Math.sin(now / 9000) * dt * .5 + (entered ? 0 : dt * 1.1));
   }
+  if (!still.matches) film(now, dt);
+  body.classList.toggle("film", entered && !voice.paused && !jump && now - Math.max(stir, idle) > 3200 && !document.querySelector("dialog[open]"));
   // phones that cannot keep up get fewer pixels, not fewer frames
   if (real < .5) { slow = slow * .97 + real * .03; if (slow > .034 && quality > .8) { quality -= .3; slow = .016; } }
   pano.resize(quality); pano.draw(now / 1000, still.matches); if (!still.matches) air.draw(now / 1000, dt);
@@ -179,7 +201,7 @@ function frame(now) {
 }
 
 document.querySelectorAll("[data-enter]").forEach(b => b.onclick = () => {
-  lang = save.lang = b.dataset.enter; store(); sound.start(); entered = true; body.classList.remove("arriving"); labels(); pins(); pano.fov = Math.min(pano.fov, 80); load(0); play(); history.replaceState(null, "", `?s=${scenes[at].id}&lang=${lang}`); if (!save.taught) { toast(T("look")); save.taught = 1; store(); } view.focus({ preventScroll: true });
+  lang = save.lang = b.dataset.enter; store(); sound.start(); entered = true; body.classList.remove("arriving"); labels(); pins(); pano.fov = Math.min(pano.fov, 80); title(at); setTimeout(() => $("card").classList.remove("on"), 2600); load(0); play(); history.replaceState(null, "", `?s=${scenes[at].id}&lang=${lang}`); if (!save.taught) { setTimeout(() => toast(T("look")), 3000); save.taught = 1; store(); } view.focus({ preventScroll: true });
 });
 $("play").onclick = () => { if (!voice.paused) voice.pause(); else { if (voice.ended) { voice.currentTime = 0; beat = -1; body.classList.remove("told"); guided = true; } play(); } };
 $("next").onclick = () => visit(at === scenes.length - 1 ? 0 : at + 1); $("prev").onclick = () => at && visit(at - 1);

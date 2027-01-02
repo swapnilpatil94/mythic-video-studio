@@ -20,6 +20,8 @@ for (const s of scenes) {
     const t = timing[s.id][l]; assert.equal(t.length, s.beats.length); t.forEach((x, i) => assert.ok(x[1] > x[0] && (!i || x[0] > t[i - 1][1]), `${s.id}.${l}: timings out of order`));
   }
 }
+{ const L = json("looks.json"); for (const s of scenes) { const d = at(`scenes/${s.id}-d.webp`), x = L[s.id]; assert.ok(existsSync(d), `${s.id}: no depth picture, run panorama/depth.py`); assert.ok(statSync(d).mtimeMs > 0 && statSync(d).size < 60e3, `${s.id}: depth picture too heavy`);
+  for (const [k, n] of [["sun", 3], ["mist", 4]]) if (x[k]) assert.ok(x[k].length === n && x[k].every(Number.isFinite), `${s.id}: ${k} needs ${n} numbers`); } }
 const chart = json("map.json"), onMap = chart.spots.flatMap(p => p.scenes);
 assert.deepEqual([...onMap].sort(), scenes.map(s => s.id).sort(), "every place is on the map exactly once"); assert.ok(existsSync(at("map.webp")), "missing map.webp");
 for (const p of chart.spots) { pair(p.t, `map ${p.id}`); pair(p.now, `map ${p.id} today`); assert.ok(p.at.every(v => v > 0 && v < 100), `${p.id}: off the map`); }
