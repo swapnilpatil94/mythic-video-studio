@@ -137,7 +137,9 @@ function openMap() {
     const a = spotOf(scenes[i - 1].id), b = spotOf(scenes[i].id); if (a === b) continue; const [x, y] = P(a), [u, v] = P(b), bend = chart.air[scenes[i].id], air = bend !== undefined, k = air ? bend : i % 2 ? .1 : -.1;
     svg.append(SVG("path", { d: `M${x} ${y}Q${(x + u) / 2 - (v - y) * k} ${(y + v) / 2 + (u - x) * k} ${u} ${v}`, class: `way${air ? " air" : ""}${i <= at ? " done" : ""}` }));
   }
-  chart.spots.forEach((p, i) => { const b = document.createElement("button"); b.className = `spot ${p.side}${p.scenes.some(s => save.seen.includes(s)) ? " seen" : ""}`; b.style.left = p.at[0] + "%"; b.style.top = p.at[1] + "%"; b.textContent = p.t[l]; b.onclick = () => pick(i); box.append(b); });
+  chart.spots.forEach((p, i) => { const b = document.createElement("button"); b.className = `spot ${p.side}${p.scenes.some(s => save.seen.includes(s)) ? " seen" : ""}`; b.style.left = p.at[0] + "%"; b.style.top = p.at[1] + "%"; b.textContent = p.t[l]; b.onclick = () => pick(i); box.append(b);
+    if (!p.lab) return; // a crowded place: its name stands aside, a thin line leads to the dot
+    const [x, y] = P(i), u = p.lab[0] * w / 100, v = p.lab[1] * h / 100, d = document.createElement("i"); b.classList.add("far"); b.style.left = p.lab[0] + "%"; b.style.top = p.lab[1] + "%"; d.className = "dot"; d.style.left = p.at[0] + "%"; d.style.top = p.at[1] + "%"; b.after(d); svg.append(SVG("path", { d: `M${x} ${y}L${u} ${v}`, fill: "none", stroke: "#fff", "stroke-width": 5, opacity: .85 })); });
   $("key").replaceChildren(...[["", "path"], ["air", "leapt"]].map(([c, k]) => { const s = document.createElement("span"); s.className = c; s.textContent = c ? `${T("leapt")}, ${T("flew").toLowerCase()}` : T(k); return s; }));
   $("mapnote").textContent = T("mapnote"); pick(spotOf(scenes[at].id));
 }
