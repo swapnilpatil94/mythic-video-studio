@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: q
-        run: echo "matrix=$(grep -vE '^\s*(#|$)' panorama/queue.txt | jq -Rsc 'split("\n")|map(select(length>0)|split(" ")|{id:.[0],seed:.[1]})')" >> "$GITHUB_OUTPUT"
+        run: echo "matrix=$(grep -vE '^\s*(#|$)' panorama/queue.txt | jq -Rsc 'split("\n")|map(select(length>0)|split(" ")|{id:.[0],seed:.[1],edit:(.[2]//"")})')" >> "$GITHUB_OUTPUT"
   render:
     needs: plan
     runs-on: ubuntu-latest
@@ -32,10 +32,11 @@ jobs:
           PANO_CACHE: /tmp/pano
           ID: ${{ matrix.scene.id }}
           SEED: ${{ matrix.scene.seed }}
-        run: mkdir -p out && panorama/render.sh "$ID" "$SEED" "out/$ID-$SEED.png"
+          EDIT: ${{ matrix.scene.edit }}
+        run: mkdir -p out && panorama/render.sh "$ID" "$SEED" "out/$ID-$SEED$EDIT.png"
       - uses: actions/upload-artifact@v4
         with:
-          name: pano-${{ matrix.scene.id }}-${{ matrix.scene.seed }}
+          name: pano-${{ matrix.scene.id }}-${{ matrix.scene.seed }}${{ matrix.scene.edit }}
           path: out/*.png
   collect:
     needs: render

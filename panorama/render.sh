@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Render one 360 scene on a plain CPU with open, Apache-2.0 FLUX.2 [klein] 4B weights.
 # "--setup-only" just fetches the model and builds the engine.
-# usage: panorama/render.sh <scene-id> <seed> <out.png> [width] [height]
+# usage: [EDIT=1] panorama/render.sh <scene-id> <seed> <out.png> [width] [height]
+# EDIT=1 starts from the live picture in explorer/scenes and applies the scene's "edits" text.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 id=$1 seed=${2:-1} out=${3:-out.png} W=${4:-1536} H=${5:-768}
@@ -24,7 +25,14 @@ if [ ! -x "$cli" ]; then
   cmake --build "$src/build" -j"$(nproc)" --target sd-cli
 fi
 [ "$id" = --setup-only ] && exit 0
+ref=()
+if [ -n "${EDIT:-}" ]; then
+  pip install -q pillow
+  python -c 'import sys;from PIL import Image;Image.open(sys.argv[1]).convert("RGB").resize((int(sys.argv[3]),int(sys.argv[4])),Image.LANCZOS).save(sys.argv[2])' "$here/../explorer/scenes/$id.webp" "$work/ref.png" "$W" "$H"
+  ref=(-r "$work/ref.png"); prompt=$(jq -er --arg id "$id" '.edits[$id]' "$here/prompts.json")
+else
 prompt=$(jq -er --arg id "$id" '.style_prefix+" "+.scenes[$id]+" "+.style_suffix' "$here/prompts.json")
+fi
 # --circularx makes the left and right edges join, so the sphere has no seam.
 "$cli" --diffusion-model "$work/klein.gguf" --vae "$work/vae.safetensors" --llm "$work/llm.gguf" \
-  -p "$prompt" --cfg-scale 1 --steps 4 -W "$W" -H "$H" --circularx --diffusion-fa --mmap --vae-tiling -s "$seed" -t "$(nproc)" -o "$out"
+  -p "$prompt" --cfg-scale 1 --steps 4 -W "$W" -H "$H" --circularx --diffusion-fa --mmap --vae-tiling -s "$seed" -t "$(nproc)" "${ref[@]}" -o "$out"
